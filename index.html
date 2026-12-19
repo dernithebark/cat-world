@@ -1377,6 +1377,25 @@
           gain.connect(ctx.destination);
           osc.start(now);
           osc.stop(now + 0.15);
+        },
+        bark() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [0, 0.16].forEach((offset) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(220, now + offset);
+            osc.frequency.exponentialRampToValueAtTime(95, now + offset + 0.11);
+            gain.gain.setValueAtTime(0.001, now + offset);
+            gain.gain.linearRampToValueAtTime(0.11, now + offset + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.12);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.13);
+          });
         }
       };
 
@@ -1465,6 +1484,8 @@
       let particles = [];
       let ripples = [];
       let popups = [];
+      let dog = null;
+      let dogSpawned = false;
 
       let elapsed = 0;
       let mouseCount = 0;
@@ -1576,24 +1597,20 @@
       }
       joystickZone.addEventListener('pointerup', endJoystick);
       joystickZone.addEventListener('pointercancel', endJoystick);
+      joystickZone.addEventListener('lostpointercapture', endJoystick);
 
       function bindHoldButton(btn, onChange) {
-        let activeId = null;
-        btn.addEventListener('pointerdown', (e) => {
+        const press = (e) => {
           e.preventDefault();
-          activeId = e.pointerId;
-          if (btn.setPointerCapture) {
-            try { btn.setPointerCapture(e.pointerId); } catch (_) {}
-          }
           btn.classList.add('is-active');
           onChange(true);
-        });
+        };
         const release = (e) => {
-          if (activeId !== null && e.pointerId !== activeId) return;
-          activeId = null;
+          e.preventDefault();
           btn.classList.remove('is-active');
           onChange(false);
         };
+        btn.addEventListener('pointerdown', press);
         btn.addEventListener('pointerup', release);
         btn.addEventListener('pointercancel', release);
         btn.addEventListener('lostpointercapture', release);
@@ -1908,11 +1925,6 @@
           { points: [{x:3634,y:4336},{x:3546,y:4309},{x:3527,y:4232},{x:3561,y:4146},{x:3637,y:4115},{x:3690,y:4134},{x:3722,y:4171},{x:3737,y:4244},{x:3723,y:4297}] },
           { points: [{x:3770,y:2070},{x:3765,y:2112},{x:3805,y:2147},{x:3853,y:2147},{x:3897,y:2133},{x:3916,y:2090},{x:3897,y:2044},{x:3844,y:2026},{x:3801,y:2044}] }
         ],
-        ponds: [
-          { points: [{x:4365,y:3009},{x:4282,y:3087},{x:4285,y:3150},{x:4290,y:3231},{x:4348,y:3277},{x:4431,y:3272},{x:4519,y:3231},{x:4545,y:3175},{x:4580,y:3106},{x:4572,y:3041},{x:4524,y:2992},{x:4458,y:2980}] },
-          { points: [{x:3914,y:2204},{x:3878,y:2267},{x:3902,y:2393},{x:4022,y:2490},{x:4141,y:2495},{x:4202,y:2473},{x:4275,y:2406},{x:4260,y:2308},{x:4206,y:2211},{x:4042,y:2180}] },
-          { points: [{x:3634,y:4336},{x:3566,y:4310},{x:3546,y:4213},{x:3572,y:4135},{x:3637,y:4115},{x:3690,y:4134},{x:3722,y:4171},{x:3737,y:4244},{x:3723,y:4297}] }
-        ],
         people: [
           { name: 'Teta', x: 2278, y: 5591, shirt: '#c76d5b' },
           { name: 'Děda', x: 4259, y: 3317, shirt: '#4f7a9c' },
@@ -1924,7 +1936,7 @@
           { name: 'Pán', x: 3920, y: 4252, shirt: '#8b6fa8' },
           { name: 'Traktorista', x: 6044, y: 3850, shirt: '#5b8f64' },
           { name: 'Strejda', x: 4184, y: 3795, shirt: '#c48f48' },
-          { name: 'Turista', x: 1351, y: 443, shirt: '#c76d5b' }
+          { name: 'Turista', x: 1732, y: 557, shirt: '#c76d5b' }
         ],
         bowlZones: [
           { label: 'Severní dvůr', x: 3540, y: 2594, r: 50 },
@@ -1933,34 +1945,49 @@
           { label: 'Východní cesta', x: 4426, y: 4071, r: 90 },
           { label: 'Oblast 5', x: 5072, y: 3124, r: 75 },
           { label: 'Oblast 6', x: 3380, y: 3802, r: 65 },
-          { label: 'Oblast 7', x: 3676, y: 3360, r: 50 },
+          { label: 'Oblast 7', x: 3507, y: 3354, r: 50 },
           { label: 'Oblast 8', x: 5566, y: 3350, r: 145 },
           { label: 'Oblast 9', x: 3775, y: 4802, r: 120 },
           { label: 'Oblast 10', x: 3449, y: 1654, r: 120 },
-          { label: 'Oblast 11', x: 4535, y: 3814, r: 175 }
+          { label: 'Oblast 11', x: 4535, y: 3814, r: 60 },
+          { label: 'Oblast 12', x: 3556, y: 3156, r: 40 },
+          { label: 'Oblast 13', x: 4600, y: 3677, r: 100 },
+          { label: 'Oblast 14', x: 4563, y: 3963, r: 50 }
         ],
         // Skryté zóny spawnu myší (hráči se nezobrazují)
         mouseZones: [
           { label: 'Myší zóna 1', x: 6220, y: 3380, r: 480, weight: 3 },
-          { label: 'Myší zóna 2', x: 883, y: 1372, r: 1190, weight: 2 },
+          { label: 'Myší zóna 2', x: 883, y: 1372, r: 1190, weight: 5 },
           { label: 'Myší zóna 3', x: 4516, y: 5766, r: 140, weight: 1 },
-          { label: 'Myší zóna 4', x: 1901, y: 5063, r: 1200, weight: 1 },
-          { label: 'Myší zóna 5', x: 4410, y: 6336, r: 430, weight: 3 },
-          { label: 'Myší zóna 6', x: 3186, y: 5251, r: 560, weight: 1 },
+          { label: 'Myší zóna 4', x: 1901, y: 5063, r: 1200, weight: 3 },
+          { label: 'Myší zóna 5', x: 4410, y: 6336, r: 430, weight: 5 },
+          { label: 'Myší zóna 6', x: 3186, y: 5255, r: 560, weight: 4 },
           { label: 'Myší zóna 7', x: 6377, y: 1507, r: 1200, weight: 2 },
           { label: 'Myší zóna 8', x: 3862, y: 1146, r: 1020, weight: 2 },
-          { label: 'Myší zóna 9', x: 939, y: 3399, r: 1180, weight: 1 },
-          { label: 'Myší zóna 10', x: 6250, y: 5120, r: 360, weight: 2 }
-        ],
-        // Skryté zóny spawnu myší (hráči se nezobrazují)
-        mouseZones: [
-          { label: 'Myší zóna 1', x: 6220, y: 3380, r: 480, weight: 3 },
-          { label: 'Myší zóna 2', x: 883, y: 1372, r: 1190, weight: 2 },
-          { label: 'Myší zóna 3', x: 4516, y: 5766, r: 140, weight: 1 },
-          { label: 'Myší zóna 4', x: 1901, y: 5063, r: 1200, weight: 1 },
-          { label: 'Myší zóna 5', x: 4410, y: 6340, r: 100, weight: 3 },
-          { label: 'Myší zóna 6', x: 3186, y: 5258, r: 560, weight: 1 },
-          { label: 'Myší zóna 7', x: 6377, y: 1507, r: 1200, weight: 2 }
+          { label: 'Myší zóna 9', x: 939, y: 3399, r: 1180, weight: 3 },
+          { label: 'Myší zóna 10', x: 6250, y: 5120, r: 680, weight: 3 },
+          { label: 'Myší zóna 11', x: 3951, y: 3828, r: 120, weight: 1 },
+          { label: 'Myší zóna 12', x: 3250, y: 4049, r: 250, weight: 1 },
+          { label: 'Myší zóna 13', x: 3843, y: 3180, r: 110, weight: 2 },
+          { label: 'Myší zóna 14', x: 4438, y: 2677, r: 370, weight: 1 },
+          { label: 'Myší zóna 15', x: 3143, y: 2820, r: 330, weight: 2 },
+          { label: 'Myší zóna 16', x: 3066, y: 3362, r: 330, weight: 2 },
+          { label: 'Myší zóna 17', x: 5142, y: 4950, r: 520, weight: 2 },
+          { label: 'Myší zóna 18', x: 5281, y: 3956, r: 320, weight: 5 },
+          { label: 'Myší zóna 19', x: 5042, y: 1652, r: 670, weight: 3 },
+          { label: 'Myší zóna 20', x: 6868, y: 2978, r: 610, weight: 3 },
+          { label: 'Myší zóna 21', x: 6945, y: 4236, r: 780, weight: 4 },
+          { label: 'Myší zóna 22', x: 5194, y: 5857, r: 550, weight: 4 },
+          { label: 'Myší zóna 23', x: 3655, y: 5970, r: 590, weight: 5 },
+          { label: 'Myší zóna 24', x: 2348, y: 2410, r: 730, weight: 4 },
+          { label: 'Myší zóna 25', x: 2391, y: 951, r: 800, weight: 4 },
+          { label: 'Myší zóna 26', x: 5488, y: 2658, r: 560, weight: 2 },
+          { label: 'Myší zóna 27', x: 4772, y: 3195, r: 220, weight: 1 },
+          { label: 'Myší zóna 28', x: 4223, y: 3688, r: 570, weight: 2 },
+          { label: 'Myší zóna 29', x: 4448, y: 2639, r: 100, weight: 4 },
+          { label: 'Myší zóna 30', x: 4159, y: 4917, r: 200, weight: 2 },
+          { label: 'Myší zóna 31', x: 3673, y: 4487, r: 430, weight: 1 },
+          { label: 'Myší zóna 32', x: 5651, y: 4006, r: 130, weight: 4 }
         ],
         roads: [
           { width: 56, points: [{x:-137,y:428},{x:293,y:425},{x:722,y:421},{x:1581,y:414},{x:2065,y:826},{x:2548,y:1237},{x:2802,y:1656},{x:3056,y:2075},{x:3701,y:2368},{x:4187,y:2955},{x:4264,y:3309},{x:4883,y:3352},{x:5299,y:3558},{x:5715,y:3763},{x:6035,y:4168},{x:6355,y:4573},{x:6435,y:4978},{x:6639,y:6833}] },
@@ -1998,7 +2025,8 @@
           { width: 52, points: [{x:3862,y:3512},{x:3950,y:3616},{x:4018,y:3681},{x:4107,y:3721},{x:4170,y:3781}] },
           { width: 58, points: [{x:4220,y:3578},{x:4094,y:3555},{x:4056,y:3567},{x:4113,y:3605},{x:4056,y:3724},{x:4064,y:3647},{x:4084,y:3672},{x:4043,y:3613}] },
           { width: 38, points: [{x:3060,y:2040},{x:1766,y:2437},{x:1208,y:2586},{x:-376,y:3016}] },
-          { width: 120, points: [{x:5830,y:2894},{x:6058,y:3173},{x:6607,y:3701},{x:6565,y:3812},{x:6157,y:3869},{x:6319,y:3692},{x:6247,y:3731},{x:6082,y:3821},{x:5821,y:3569},{x:5707,y:3473},{x:5545,y:3293},{x:5953,y:3002}] }
+          { width: 120, points: [{x:5830,y:2894},{x:6058,y:3173},{x:6607,y:3701},{x:6565,y:3812},{x:6157,y:3869},{x:6319,y:3692},{x:6247,y:3731},{x:6082,y:3821},{x:5821,y:3569},{x:5707,y:3473},{x:5545,y:3293},{x:5953,y:3002}] },
+          { width: 140, points: [{x:5996,y:2825},{x:6166,y:2925},{x:6357,y:3172}] }
         ],
         trees: [
           { kind: 'bush',  x: 4140, y: 3040, r: 32 },
@@ -2020,7 +2048,7 @@
           { kind: 'leafy', x: 4572, y: 2732, r: 44 },
           { kind: 'leafy', x: 4484, y: 2798, r: 58 },
           { kind: 'leafy', x: 4451, y: 2705, r: 46 },
-          { kind: 'leafy', x: 4478, y: 2597, r: 48 },
+          { kind: 'leafy', x: 4512, y: 2597, r: 48 },
           { kind: 'leafy', x: 4533, y: 2671, r: 38 },
           { kind: 'leafy', x: 4395, y: 2641, r: 34 },
           { kind: 'leafy', x: 4393, y: 2533, r: 54 },
@@ -2038,7 +2066,7 @@
           { kind: 'leafy', x: 5033, y: 4047, r: 34 },
           { kind: 'leafy', x: 2932, y: 3563, r: 34 },
           { kind: 'leafy', x: 5053, y: 3884, r: 50 },
-          { kind: 'leafy', x: 4412, y: 2611, r: 42 },
+          { kind: 'leafy', x: 4426, y: 2605, r: 42 },
           { kind: 'leafy', x: 4368, y: 2718, r: 34 },
           { kind: 'leafy', x: 4406, y: 2779, r: 34 },
           { kind: 'leafy', x: 4348, y: 2605, r: 34 },
@@ -2118,7 +2146,32 @@
           { kind: 'leafy', x: 899,  y: 518,  r: 66 },
           { kind: 'bush',  x: 745,  y: 497,  r: 58 },
           { kind: 'bush',  x: 1123, y: 534,  r: 62 },
-          { kind: 'leafy', x: 2515, y: 2134, r: 54 }
+          { kind: 'leafy', x: 2515, y: 2134, r: 54 },
+          { kind: 'leafy', x: 4168, y: 3289, r: 34 },
+          { kind: 'leafy', x: 3748, y: 3648, r: 48 },
+          { kind: 'leafy', x: 3556, y: 3881, r: 34 },
+          { kind: 'leafy', x: 3763, y: 4171, r: 34 },
+          { kind: 'bush',  x: 3763, y: 4232, r: 24 },
+          { kind: 'leafy', x: 3827, y: 4219, r: 26 },
+          { kind: 'leafy', x: 3766, y: 4298, r: 34 },
+          { kind: 'leafy', x: 3766, y: 4358, r: 16 },
+          { kind: 'leafy', x: 3717, y: 4384, r: 20 },
+          { kind: 'leafy', x: 3670, y: 4414, r: 20 },
+          { kind: 'leafy', x: 3326, y: 4396, r: 34 },
+          { kind: 'leafy', x: 3225, y: 4404, r: 50 },
+          { kind: 'leafy', x: 3202, y: 4470, r: 56 },
+          { kind: 'leafy', x: 3119, y: 4451, r: 34 },
+          { kind: 'leafy', x: 3088, y: 4509, r: 60 },
+          { kind: 'leafy', x: 3036, y: 4467, r: 34 },
+          { kind: 'leafy', x: 4231, y: 4884, r: 34 },
+          { kind: 'leafy', x: 4129, y: 4947, r: 34 },
+          { kind: 'leafy', x: 4077, y: 5048, r: 34 },
+          { kind: 'leafy', x: 4001, y: 5048, r: 34 },
+          { kind: 'leafy', x: 3943, y: 5124, r: 34 },
+          { kind: 'leafy', x: 4046, y: 4990, r: 52 },
+          { kind: 'leafy', x: 4211, y: 4712, r: 46 },
+          { kind: 'leafy', x: 4528, y: 4859, r: 40 },
+          { kind: 'leafy', x: 5873, y: 4484, r: 34 }
         ]
       };
 
@@ -2244,6 +2297,8 @@
         particles = [];
         ripples = [];
         popups = [];
+        dog = null;
+        dogSpawned = false;
 
         houses = FIXED_MAP_BARRIERS.houses;
         ponds = FIXED_MAP_BARRIERS.ponds;
@@ -2292,8 +2347,16 @@
 
         mouseRespawnTimers = [];
         for (let i = 0; i < 5; i++) spawnBowl();
-        // Počáteční pevný počet myší podle skrytých zón + náhodně rozmístění brouci
-        for (let i = 0; i < MAX_MICE; i++) spawnMouse();
+        // Každá myší zóna spawne přesně tolik myší, kolik je její limit (weight)
+        const mZones = FIXED_MAP_BARRIERS.mouseZones || [];
+        if (mZones.length > 0) {
+          mZones.forEach((z, zIdx) => {
+            const cap = Math.max(0, Math.round(z.weight || 0));
+            for (let k = 0; k < cap; k++) spawnMouse(zIdx);
+          });
+        } else {
+          for (let i = 0; i < MAX_MICE; i++) spawnMouse();
+        }
         for (let i = 0; i < MAX_BUGS; i++) spawnBug();
       }
 
@@ -2346,21 +2409,30 @@
       function pickWeightedMouseZone() {
         const zones = FIXED_MAP_BARRIERS.mouseZones || [];
         if (zones.length === 0) return null;
-        let total = 0;
-        for (const z of zones) total += Math.max(1, z.weight || 1);
-        let roll = Math.random() * total;
+        const total = zones.reduce((sum, z) => sum + Math.max(0, z.weight || 1), 0);
+        let r = Math.random() * total;
         for (const z of zones) {
-          roll -= Math.max(1, z.weight || 1);
-          if (roll <= 0) return z;
+          r -= Math.max(0, z.weight || 1);
+          if (r <= 0) return z;
         }
-        return zones[0];
+        return zones[zones.length - 1];
       }
 
-      function spawnMouse() {
-        const currentMice = prey.filter((p) => p.type === 'mouse').length;
-        if (currentMice >= MAX_MICE) return;
+      function spawnMouse(zoneIndex = -1) {
+        const zones = FIXED_MAP_BARRIERS.mouseZones || [];
+        let zone = null;
+        if (zoneIndex >= 0 && zones[zoneIndex]) {
+          zone = zones[zoneIndex];
+          const zoneCap = Math.max(0, Math.round(zone.weight || 0));
+          const inZone = prey.filter((p) => p.type === 'mouse' && p.zoneIndex === zoneIndex).length;
+          if (inZone >= zoneCap) return;
+        } else {
+          const currentMice = prey.filter((p) => p.type === 'mouse').length;
+          if (currentMice >= MAX_MICE) return;
+          zone = pickWeightedMouseZone();
+          zoneIndex = zones.indexOf(zone);
+        }
 
-        let zone = pickWeightedMouseZone();
         let spot = null;
         if (zone) {
           for (let attempt = 0; attempt < 36; attempt++) {
@@ -2380,6 +2452,7 @@
         const roamRadius = zone ? Math.min(Math.max(180, zone.r), 520) : 320;
         prey.push({
           type: 'mouse',
+          zoneIndex,
           x: spot.x,
           y: spot.y,
           spawnX: spot.x,
@@ -2454,85 +2527,75 @@
             pr.escapeCd = 1.3;
             pr.scared = 1.0;
             pr.targetAngle = findClearSteeringAngle(pr.x, pr.y, Math.atan2(pr.y - cat.y, pr.x - cat.x), 30, pr.r + 6);
-            cat.mood = clamp(cat.mood - 2, 0, 100);
-            addPopup(pr.x, pr.y - 18, '🪲 Utekl ti! (-2 nálada)', '#f2a29b');
+            addPopup(pr.x, pr.y - 18, '🪲 Unikl ti!', '#f3d26b');
             return;
           }
+          bugCount += 1;
+          score += 2;
+        } else {
+          mouseCount += 1;
+          score += 5;
+          mouseRespawnTimers.push({ zoneIndex: pr.zoneIndex ?? -1, timer: 14 });
         }
 
+        const gain = pr.type === 'mouse' ? (cat.arch.huntBonus || 26) : Math.round((cat.arch.huntBonus || 26) * 0.45);
+        cat.hunger = clamp(cat.hunger + gain, 0, 100);
+        cat.mood = clamp(cat.mood + (pr.type === 'mouse' ? 8 : 4), 0, 100);
         prey.splice(idx, 1);
         AudioFX.catchSound();
-        if (pr.type === 'mouse') {
-          mouseCount += 1;
-          score += 4;
-          const hGain = cat.arch.huntBonus || 28;
-          cat.hunger = clamp(cat.hunger + hGain, 0, 100);
-          cat.mood = clamp(cat.mood + 14, 0, 100);
-          // Nová myš se spawne až poté, co ji kočka sní (s krátkou prodlevou)
-          mouseRespawnTimers.push(14);
-          addPopup(pr.x, pr.y - 18, `🐭 +${hGain} hlad (+4 b.)`, '#b9f0cc');
-        } else {
-          bugCount += 1;
-          score += 1;
-          cat.hunger = clamp(cat.hunger + 8, 0, 100);
-          cat.mood = clamp(cat.mood + 12, 0, 100);
-          addPopup(pr.x, pr.y - 18, '🪲 +8 hlad, +12 nálada', '#d8f3a0');
-        }
+        addPopup(pr.x, pr.y - 16, `${pr.type === 'mouse' ? '🐭' : '🪲'} +${gain} hlad`, '#d8f3a0');
       }
 
       function triggerMeow() {
         if (mode !== 'playing' || !cat) return;
         AudioFX.ensure();
         AudioFX.playMeow(cat.arch.id);
-        const isLoud = cat.arch.id === 'siamka';
-        ripples.push({ x: cat.x, y: cat.y, r: 10, life: 0.9, loud: isLoud });
-        addPopup(cat.x, cat.y - 26, cat.arch.meowText || 'Mňau!', '#fff3c4');
-
         meowSpamCount += 1;
-        meowSpamTimer = 7.0;
+        meowSpamTimer = 4.0;
+        const loud = cat.arch.id === 'siamka';
+        ripples.push({ x: cat.x, y: cat.y, r: 10, life: loud ? 1.15 : 0.85, loud });
+        addPopup(cat.x, cat.y - 28, cat.arch.meowText || 'Mňau!', '#fff3c4');
 
-        const scareRange = isLoud ? 280 : 150;
+        const scareRadius = loud ? 340 : 190;
         prey.forEach((pr) => {
-          if (pr.type === 'mouse' && dist(cat.x, cat.y, pr.x, pr.y) < scareRange) {
-            const away = Math.atan2(pr.y - cat.y, pr.x - cat.x);
-            pr.targetAngle = findClearSteeringAngle(pr.x, pr.y, away, 36, pr.r + 6);
+          if (pr.type === 'mouse' && dist(cat.x, cat.y, pr.x, pr.y) < scareRadius) {
             pr.scared = 1.2;
+            pr.targetAngle = findClearSteeringAngle(pr.x, pr.y, Math.atan2(pr.y - cat.y, pr.x - cat.x), 36, pr.r + 6);
           }
         });
-
-        let gotReaction = false;
-        let nearPerson = false;
 
         people.forEach((p) => {
-          const d = dist(cat.x, cat.y, p.x, p.y);
-          if (d < 175) nearPerson = true;
-
-          if (isLoud && d < 320 && p.cooldown > 0) {
-            p.cooldown = Math.max(0, p.cooldown - 5);
-            gotReaction = true;
+          if (dist(cat.x, cat.y, p.x, p.y) < scareRadius && p.cooldown <= 0) {
             addPopup(p.x, p.y - 26, 'Slyšeli tě!', '#ffe89e');
-          } else if (d < 150 && p.ignoreTimer <= 0 && Math.random() < 0.35) {
-            p.ignoreTimer = 14;
-            cat.mood = clamp(cat.mood - 5, 0, 100);
-            addPopup(p.x, p.y - 26, 'Nic nedostaneš (-5 nálada)', '#f2a29b');
           }
         });
 
-        if (!gotReaction && meowSpamCount >= 2) {
-          const penalty = nearPerson
-            ? Math.min(14, (meowSpamCount - 1) * 4 + 2)
-            : Math.min(6, meowSpamCount - 1);
-          cat.mood = clamp(cat.mood - penalty, 0, 100);
-          const msg = nearPerson
-            ? `Ignorují tě… (-${penalty} nálada)`
-            : `Zbytečné mňoukání (-${penalty} nálada)`;
-          addPopup(cat.x, cat.y - 44, msg, '#f2a29b');
+        if (meowSpamCount >= 4) {
+          cat.mood = clamp(cat.mood - 3, 0, 100);
         }
       }
 
       function startGame() {
-        getCleanPlayerName();
         const arch = getCatById(selectedCatId);
+        getCleanPlayerName();
+        buildWorld();
+        const startPos = isBlocked(4060, 3360, 20) ? freeSpot(160) : { x: 4060, y: 3360 };
+        cat = {
+          arch,
+          x: startPos.x,
+          y: startPos.y,
+          r: 12,
+          angle: 0,
+          hunger: 100,
+          energy: 100,
+          mood: 100,
+          sprinting: false,
+          sneaking: false,
+          hidden: false,
+          onRoad: false,
+          isMoving: false,
+          walkPhase: 0
+        };
         elapsed = 0;
         mouseCount = 0;
         bugCount = 0;
@@ -2545,28 +2608,8 @@
         meowSpamCount = 0;
         meowSpamTimer = 0;
         nearestAction = null;
-        resetTouchState();
-
-        buildWorld();
-        // Start přímo uprostřed návsi Dobré Vody (volné prostranství mezi cestami a domy)
-        const navsSpawn = { x: 4060, y: 3360 };
-        const spawn = isBlocked(navsSpawn.x, navsSpawn.y, 26) ? freeSpot(180) : navsSpawn;
-        cat = {
-          arch,
-          x: spawn.x,
-          y: spawn.y,
-          r: 9,
-          angle: 0,
-          walkPhase: 0,
-          isMoving: false,
-          hunger: 100,
-          energy: 100,
-          mood: 100,
-          sneaking: false,
-          sprinting: false,
-          hidden: false,
-          onRoad: isOnRoad(spawn.x, spawn.y)
-        };
+        lastRunEntry = null;
+        scoreSavedForRun = false;
 
         const halfW = viewW / (2 * CAM_ZOOM);
         const halfH = viewH / (2 * CAM_ZOOM);
@@ -2650,9 +2693,7 @@
             hit = true;
             if (isCat && waterWarnCd <= 0) {
               waterWarnCd = 1.6;
-              cat.mood = clamp(cat.mood - 10, 0, 100);
-              addPopup(cat.x, cat.y - 22, '💦 Brr, voda! (-10 nálada)', '#9bd8ff');
-              ripples.push({ x: cat.x, y: cat.y, r: 8, life: 0.7, loud: true });
+              addPopup(ent.x, ent.y - 24, 'Voda! Tam nepůjdu.', '#9ad9ff');
             }
           }
         }
@@ -2753,13 +2794,13 @@
           preyTimer = 0;
           spawnBug();
         }
-
-        // Myši se spawnují jen jako náhrada za snědené myši
+        // Myši se spawnují jen jako náhrada za snědené myši ve stejné zóně po uplynutí prodlevy
         for (let i = mouseRespawnTimers.length - 1; i >= 0; i--) {
-          mouseRespawnTimers[i] -= dt;
-          if (mouseRespawnTimers[i] <= 0) {
+          mouseRespawnTimers[i].timer -= dt;
+          if (mouseRespawnTimers[i].timer <= 0) {
+            const zIdx = mouseRespawnTimers[i].zoneIndex;
             mouseRespawnTimers.splice(i, 1);
-            spawnMouse();
+            spawnMouse(zIdx);
           }
         }
 
@@ -2844,6 +2885,122 @@
           }
         }
 
+        // Hlídací pes se objeví ve 3. minutě (180 s) kolem návsi
+        if (elapsed >= 180 && !dogSpawned) {
+          dogSpawned = true;
+          const dogHome = { x: 4060, y: 3360 };
+          const dSpot = isBlocked(dogHome.x + 260, dogHome.y - 180, 26)
+            ? freeSpot(260)
+            : { x: dogHome.x + 260, y: dogHome.y - 180 };
+          dog = {
+            x: dSpot.x,
+            y: dSpot.y,
+            homeX: dogHome.x,
+            homeY: dogHome.y,
+            roamRadius: 980,
+            r: 14,
+            angle: Math.PI,
+            targetAngle: Math.PI,
+            walkSpeed: 88,
+            chaseSpeed: 204,
+            detectRadius: 190,
+            state: 'patrol',
+            changeTimer: 1.5,
+            leaveTimer: 0,
+            barkCd: 0,
+            walkPhase: 0,
+            lastX: dSpot.x,
+            lastY: dSpot.y,
+            stuckTimer: 0
+          };
+          AudioFX.bark();
+          addPopup(cat.x, cat.y - 42, '🐕 Pozor! Na návsi běhá pes!', '#ffcf87');
+        }
+
+        if (dog) {
+          if (dog.barkCd > 0) dog.barkCd = Math.max(0, dog.barkCd - dt);
+          if (dog.leaveTimer > 0) dog.leaveTimer = Math.max(0, dog.leaveTimer - dt);
+          const dCat = dist(dog.x, dog.y, cat.x, cat.y);
+          const dogVision = cat.sneaking ? dog.detectRadius * 0.72 : dog.detectRadius;
+          const lookDist = 48;
+          const pad = dog.r + 8;
+
+          if (cat.hidden) {
+            if (dog.state === 'chase') {
+              dog.state = 'leaving';
+              dog.leaveTimer = 4.2;
+              dog.targetAngle = findClearSteeringAngle(
+                dog.x, dog.y,
+                Math.atan2(dog.y - cat.y, dog.x - cat.x),
+                lookDist, pad
+              );
+              addPopup(dog.x, dog.y - 26, 'Ztratil tě! Odchází.', '#d8f3a0');
+            }
+          } else if (dog.leaveTimer <= 0 && dCat < dogVision) {
+            if (dog.state !== 'chase') {
+              dog.state = 'chase';
+              if (dog.barkCd <= 0) {
+                dog.barkCd = 3.2;
+                AudioFX.bark();
+                ripples.push({ x: dog.x, y: dog.y, r: 12, life: 0.9, loud: true });
+                addPopup(dog.x, dog.y - 26, 'Haf! Utíkej!', '#ff9b87');
+              }
+            }
+            const toCat = Math.atan2(cat.y - dog.y, cat.x - dog.x);
+            dog.targetAngle = findClearSteeringAngle(dog.x, dog.y, toCat, lookDist, pad);
+          } else if (dog.state === 'chase' && dCat > dog.detectRadius * 1.65) {
+            dog.state = 'patrol';
+            dog.changeTimer = 0.8;
+          }
+
+          if (dog.state === 'leaving' && dog.leaveTimer <= 0) {
+            dog.state = 'patrol';
+            dog.changeTimer = 0.8;
+          }
+
+          if (dog.state === 'patrol') {
+            dog.changeTimer -= dt;
+            const dHome = dist(dog.x, dog.y, dog.homeX, dog.homeY);
+            if (dHome > dog.roamRadius) {
+              const backHome = Math.atan2(dog.homeY - dog.y, dog.homeX - dog.x);
+              dog.targetAngle = findClearSteeringAngle(dog.x, dog.y, backHome, lookDist, pad);
+              dog.changeTimer = 1.1;
+            } else if (dog.changeTimer <= 0) {
+              const nextA = dog.angle + (Math.random() - 0.5) * 1.5;
+              dog.targetAngle = findClearSteeringAngle(dog.x, dog.y, nextA, lookDist, pad);
+              dog.changeTimer = 1.6 + Math.random() * 2.0;
+            }
+          }
+
+          dog.angle = lerpAngle(dog.angle, dog.targetAngle, dt * (dog.state === 'chase' ? 9 : 4.5));
+          const dogSpd = dog.state === 'chase' ? dog.chaseSpeed : (dog.state === 'leaving' ? dog.walkSpeed * 1.25 : dog.walkSpeed);
+          dog.x += Math.cos(dog.angle) * dogSpd * dt;
+          dog.y += Math.sin(dog.angle) * dogSpd * dt;
+          dog.walkPhase += dt * (dog.state === 'chase' ? 14 : 7.5);
+          if (resolveCollisions(dog)) {
+            dog.targetAngle = findClearSteeringAngle(dog.x, dog.y, dog.angle + Math.PI * 0.65, lookDist + 10, pad);
+            dog.changeTimer = 0.8;
+          }
+
+          dog.stuckTimer += dt;
+          if (dog.stuckTimer >= 0.5) {
+            const moved = dist(dog.x, dog.y, dog.lastX, dog.lastY);
+            dog.lastX = dog.x;
+            dog.lastY = dog.y;
+            dog.stuckTimer = 0;
+            if (moved < 8) {
+              const escaped = findClearSteeringAngle(dog.x, dog.y, Math.random() * Math.PI * 2, 60, pad);
+              dog.angle = escaped;
+              dog.targetAngle = escaped;
+            }
+          }
+
+          if (!cat.hidden && dCat < dog.r + cat.r + 4) {
+            endGame('Chytil tě hlídací pes! Příště mu uteč včas nebo se schovej do keře.');
+            return;
+          }
+        }
+
         nearestAction = null;
         let bestD = 88;
         people.forEach((p) => {
@@ -2897,6 +3054,7 @@
 
         let st = 'Na návsi';
         if (cat.mood < 20) st = 'Špatná nálada! Hledej pohlazení';
+        else if (dog && dog.state === 'chase') st = 'Honička se psem! Utíkej do keře!';
         else if (cat.hidden) st = 'V úkrytu';
         else if (cat.sprinting) st = cat.onRoad ? 'Sprintuje po cestě' : 'Sprintuje';
         else if (cat.sneaking) st = 'Plíží se';
@@ -3008,6 +3166,52 @@
         ctx.arc(15.5, 3.8, 2.1, 0, Math.PI * 2);
         ctx.fill();
 
+        ctx.restore();
+      }
+
+      function drawDog(d) {
+        const bob = Math.sin(d.walkPhase) * (d.state === 'chase' ? 2.2 : 1.0);
+        const tailWag = Math.sin(d.walkPhase * 1.1) * 7;
+        const visionR = (cat && cat.sneaking) ? d.detectRadius * 0.72 : d.detectRadius;
+        ctx.save();
+        // Viditelná zóna, na kterou tě pes uvidí (snadno čitelná i na telefonu)
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, visionR, 0, Math.PI * 2);
+        ctx.fillStyle = d.state === 'chase' ? 'rgba(224, 72, 54, 0.14)' : 'rgba(235, 178, 72, 0.11)';
+        ctx.fill();
+        ctx.setLineDash([8, 6]);
+        ctx.strokeStyle = d.state === 'chase' ? 'rgba(230, 72, 54, 0.75)' : 'rgba(224, 158, 48, 0.65)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.translate(d.x, d.y);
+        ctx.fillStyle = 'rgba(20, 30, 16, 0.34)';
+        ctx.beginPath(); ctx.ellipse(0, 9, 16, 8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.rotate(d.angle);
+
+        ctx.strokeStyle = '#6b4728';
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-12, 0);
+        ctx.quadraticCurveTo(-20, tailWag, -24, tailWag * 0.7);
+        ctx.stroke();
+
+        ctx.fillStyle = '#9e6b3b';
+        ctx.strokeStyle = 'rgba(28, 20, 12, 0.45)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.ellipse(0, bob * 0.35, 15, 9.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#87572c';
+        ctx.beginPath(); ctx.ellipse(11, 0, 8.5, 7.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#5c3818';
+        ctx.beginPath();
+        ctx.ellipse(9, -7, 4.5, 2.8, -0.4, 0, Math.PI * 2);
+        ctx.ellipse(9, 7, 4.5, 2.8, 0.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1f1a16';
+        ctx.beginPath(); ctx.arc(18.5, 0, 2.4, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
 
@@ -3161,6 +3365,7 @@
         });
 
         if (cat) drawCat(cat);
+        if (dog) drawDog(dog);
 
         bushes.forEach((b) => {
           const catUnder = cat && dist(cat.x, cat.y, b.x, b.y) < b.r + 16;
@@ -3302,6 +3507,18 @@
             ctx.beginPath(); ctx.arc(bx, by, 2.4, 0, Math.PI * 2); ctx.fill();
           });
 
+          if (dog) {
+            const dx = toMx(dog.x);
+            const dy = toMy(dog.y);
+            if (dx >= mx - 6 && dx <= mx + mw + 6 && dy >= my - 6 && dy <= my + mh + 6) {
+              ctx.fillStyle = dog.state === 'chase' ? '#ff2d20' : '#ffae2b';
+              ctx.beginPath(); ctx.arc(dx, dy, 4.2, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 1.2;
+              ctx.stroke();
+            }
+          }
+
           // Obrys aktuálního výhledu kamery na minimapě
           ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
           ctx.lineWidth = 1;
@@ -3316,6 +3533,28 @@
           ctx.beginPath();
           if (ctx.roundRect) ctx.roundRect(mx, my, mw, mh, 10); else ctx.rect(mx, my, mw, mh);
           ctx.stroke();
+
+          // Směrová šipka na okraji obrazovky, pokud je pes blízko, ale mimo výhled (pomůže i na telefonu)
+          if (dog) {
+            const dsx = (dog.x - cam.x) * CAM_ZOOM;
+            const dsy = (dog.y - cam.y) * CAM_ZOOM;
+            const dWorld = dist(cat.x, cat.y, dog.x, dog.y);
+            if (dWorld < 760 && (dsx < 16 || dsx > viewW - 16 || dsy < 16 || dsy > viewH - 16)) {
+              const ang = Math.atan2(dog.y - cat.y, dog.x - cat.x);
+              const ix = clamp(viewW * 0.5 + Math.cos(ang) * (viewW * 0.42), 28, viewW - 28);
+              const iy = clamp(viewH * 0.5 + Math.sin(ang) * (viewH * 0.36), 146, viewH - 120);
+              ctx.save();
+              ctx.fillStyle = dog.state === 'chase' ? 'rgba(218, 52, 42, 0.92)' : 'rgba(222, 152, 40, 0.9)';
+              ctx.strokeStyle = '#fff';
+              ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.arc(ix, iy, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              ctx.font = '15px sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('🐕', ix, iy);
+              ctx.restore();
+            }
+          }
         }
 
         if (mode === 'playing' && cat && cat.mood < 20) {

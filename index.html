@@ -823,6 +823,10 @@
       color: #6a7661;
       font-weight: 600;
     }
+
+    #leaderboardOverlay {
+      z-index: 120;
+    }
   </style>
 </head>
 <body>
@@ -925,6 +929,12 @@
 
       <div id="orthoStatus" class="ortho-status">🛰️ Načítám ortofoto Dobrá Voda u Pacova (ČÚZK WMS)…</div>
 
+      <div class="save-score-box" style="margin:0 0 12px;">
+        <div class="save-score-row">
+          <input id="menuNickInput" class="nick-input" type="text" maxlength="18" placeholder="Tvoje jméno / přezdívka" aria-label="Tvoje jméno" />
+        </div>
+      </div>
+
       <div id="catGrid" class="cat-grid"></div>
 
       <div class="settings-row">
@@ -949,7 +959,7 @@
       </div>
 
       <div class="lb-tabs">
-        <button id="lbTabTop" class="chip-toggle on" type="button">⭐ TOP 20</button>
+        <button id="lbTabTop" class="chip-toggle on" type="button">⭐ TOP 10</button>
         <button id="lbTabRecent" class="chip-toggle" type="button">🕒 Poslední hry</button>
         <button id="lbRefreshBtn" class="chip-toggle" type="button">↻ Obnovit</button>
       </div>
@@ -1005,11 +1015,7 @@
       </div>
 
       <div class="save-score-box">
-        <div class="save-score-row">
-          <input id="nickInput" class="nick-input" type="text" maxlength="18" placeholder="Tvoje přezdívka" aria-label="Přezdívka" />
-          <button id="saveScoreBtn" class="save-score-btn" type="button">Uložit skóre</button>
-        </div>
-        <div id="saveScoreStatus" class="save-score-status"></div>
+        <div id="saveScoreStatus" class="save-score-status" style="margin-top:0; text-align:center;"></div>
       </div>
 
       <button id="goRestartBtn" class="primary-btn" type="button" style="margin-top:8px;">Zkusit znovu</button>
@@ -1191,10 +1197,20 @@
       }
 
       function saveLocalScore(entry) {
+        const key = String(entry.name || '').trim().toLowerCase();
         const list = loadLocalScores();
-        list.unshift(entry);
+        const idx = list.findIndex((item) => String(item.name || '').trim().toLowerCase() === key);
+        if (idx !== -1) {
+          const prev = list[idx];
+          const isBetter = (entry.score > prev.score) ||
+            (entry.score === prev.score && entry.timeSec >= prev.timeSec);
+          if (isBetter) list[idx] = entry;
+        } else {
+          list.push(entry);
+        }
+        list.sort((a, b) => (b.score - a.score) || (b.timeSec - a.timeSec));
         try {
-          localStorage.setItem(LOCAL_SCORES_KEY, JSON.stringify(list.slice(0, 50)));
+          localStorage.setItem(LOCAL_SCORES_KEY, JSON.stringify(list.slice(0, 10)));
         } catch (_) {}
       }
 
@@ -1558,7 +1574,7 @@
       const pauseSwapBtn = document.getElementById('pauseSwapBtn');
 
       const nickInput = document.getElementById('nickInput');
-      const saveScoreBtn = document.getElementById('saveScoreBtn');
+      const menuNickInput = document.getElementById('menuNickInput');
       const saveScoreStatus = document.getElementById('saveScoreStatus');
       const lbSourceLabel = document.getElementById('lbSourceLabel');
       const lbTabTop = document.getElementById('lbTabTop');
@@ -1567,7 +1583,7 @@
       const lbTableBody = document.getElementById('lbTableBody');
 
       try {
-        nickInput.value = localStorage.getItem(NICK_KEY) || '';
+        menuNickInput.value = localStorage.getItem(NICK_KEY) || '';
       } catch (_) {}
 
       /* ===================== 5. STAV HRY ===================== */
@@ -1591,7 +1607,6 @@
       let cam = { x: 0, y: 0 };
       let grassBlades = [];
       let flowers = [];
-      let stones = [];
       let houses = [];
       let ponds = [];
       let bushes = [];
@@ -1809,8 +1824,8 @@
           const local = loadLocalScores();
           const top = [...local]
             .sort((a, b) => (b.score - a.score) || (b.timeSec - a.timeSec))
-            .slice(0, 20);
-          lbData = { top, recent: local.slice(0, 20), online: false };
+            .slice(0, 10);
+          lbData = { top, recent: local.slice(0, 10), online: false };
           lbSourceLabel.textContent = `💾 Lokální náhled (${err.message || 'API nedostupné'})`;
         }
         renderLeaderboard();
@@ -1821,15 +1836,18 @@
         loadLeaderboard();
       }
 
+      function getCleanPlayerName() {
+        const cleanNick = menuNickInput.value.replace(/[<>&"'`]/g, '').trim().slice(0, 18) || 'Kočičí tulák';
+        menuNickInput.value = cleanNick;
+        try { localStorage.setItem(NICK_KEY, cleanNick); } catch (_) {}
+        return cleanNick;
+      }
+
       async function submitCurrentScore() {
         if (!lastRunEntry || scoreSavedForRun) return;
-        const cleanNick = nickInput.value.replace(/[<>&"'`]/g, '').trim().slice(0, 18) || 'Kočičí tulák';
-        nickInput.value = cleanNick;
-        try { localStorage.setItem(NICK_KEY, cleanNick); } catch (_) {}
-
+        const cleanNick = getCleanPlayerName();
         const payload = { ...lastRunEntry, name: cleanNick, createdAt: new Date().toISOString() };
-        saveScoreBtn.disabled = true;
-        saveScoreStatus.textContent = 'Ukládám…';
+        saveScoreStatus.textContent = `Ukládám výsledek pro hráče „${cleanNick}“…`;
 
         try {
           const res = await fetch('/api/scores', {
@@ -1841,7 +1859,7 @@
           if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
           saveLocalScore(payload);
           scoreSavedForRun = true;
-          saveScoreStatus.textContent = '✅ Uloženo do sdíleného žebříčku!';
+          saveScoreStatus.textContent = `✅ Uloženo do TOP 10 jako „${cleanNick}“ (stejné jméno se přepisuje).`;
         } catch (err) {
           saveLocalScore(payload);
           scoreSavedForRun = true;
@@ -1973,7 +1991,6 @@
       lbTabTop.addEventListener('click', () => { lbTab = 'top'; renderLeaderboard(); });
       lbTabRecent.addEventListener('click', () => { lbTab = 'recent'; renderLeaderboard(); });
       lbRefreshBtn.addEventListener('click', loadLeaderboard);
-      saveScoreBtn.addEventListener('click', submitCurrentScore);
 
       document.getElementById('btnPause').addEventListener('click', () => setPaused(true));
       document.getElementById('btnQuickRestart').addEventListener('click', () => startGame());
@@ -2044,7 +2061,8 @@
           { name: 'Kluk', x: 2290, y: 428, shirt: '#5b8f64' },
           { name: 'Babička', x: 1444, y: 671, shirt: '#c48f48' },
           { name: 'Starosta', x: 1492, y: 996, shirt: '#c76d5b' },
-          { name: 'Holčička', x: 389, y: 1190, shirt: '#9c4f6e' }
+          { name: 'Holčička', x: 389, y: 1190, shirt: '#9c4f6e' },
+          { name: 'Pán', x: 1520, y: 1952, shirt: '#8b6fa8' }
         ],
         bowlZones: [
           { label: 'Severní dvůr', x: 1138, y: 289, r: 50 },
@@ -2052,9 +2070,10 @@
           { label: 'Západní zahrada', x: 1269, y: 691, r: 45 },
           { label: 'Východní cesta', x: 2025, y: 1771, r: 90 },
           { label: 'Oblast 5', x: 2672, y: 824, r: 75 },
-          { label: 'Oblast 6', x: 1004, y: 1479, r: 65 }
+          { label: 'Oblast 6', x: 1004, y: 1479, r: 65 },
+          { label: 'Oblast 7', x: 1276, y: 1060, r: 50 }
         ],
-        // Cesty Dobré Vody z mapa-dobra-voda-v3.json (17 úseků)
+        // Cesty Dobré Vody z mapa-dobra-voda-v4 (1).json (18 úseků)
         roads: [
           { width: 64, points: [{x:1168,y:0},{x:1296,y:76},{x:1362,y:107},{x:1517,y:372},{x:1787,y:655},{x:1864,y:1009},{x:2322,y:948},{x:2786,y:1159}] },
           { width: 58, points: [{x:1545,y:433},{x:1566,y:532},{x:1492,y:884},{x:1388,y:1351},{x:1435,y:1911},{x:1530,y:1976}] },
@@ -2066,17 +2085,17 @@
           { width: 26, points: [{x:1847,y:1375},{x:2010,y:1449}] },
           { width: 24, points: [{x:1832,y:1437},{x:1962,y:1549}] },
           { width: 26, points: [{x:1805,y:1561},{x:1906,y:1650}] },
-          { width: 18, points: [{x:1165,y:15},{x:653,y:9},{x:561,y:400},{x:395,y:1221}] },
+          { width: 18, points: [{x:1165,y:15},{x:653,y:9},{x:561,y:400},{x:367,y:1323}] },
           { width: 24, points: [{x:1450,y:981},{x:1293,y:936}] },
           { width: 32, points: [{x:1515,y:747},{x:1414,y:726}] },
           { width: 22, points: [{x:1361,y:1321},{x:1251,y:1502},{x:1162,y:1546},{x:1076,y:1520},{x:1130,y:1555},{x:1130,y:1615},{x:1112,y:1700},{x:1074,y:1816}] },
           { width: 36, points: [{x:1518,y:892},{x:1823,y:924}] },
           { width: 32, points: [{x:1453,y:1191},{x:1823,y:1114},{x:1850,y:1037}] },
-          { width: 18, points: [{x:1891,y:1075},{x:1980,y:1037},{x:1906,y:1052},{x:2102,y:1185},{x:2226,y:1262},{x:2451,y:1345}] }
+          { width: 18, points: [{x:1891,y:1075},{x:1980,y:1037},{x:1906,y:1052},{x:2102,y:1185},{x:2226,y:1262},{x:2451,y:1345}] },
+          { width: 18, points: [{x:1837,y:774},{x:2062,y:552},{x:2226,y:488},{x:2451,y:414},{x:2800,y:790}] }
         ],
-        // Stromy a keře z mapa-dobra-voda-v4_2.json (43 prvků)
+        // Stromy a keře z mapa-dobra-voda-v4 (1).json (42 prvků)
         trees: [
-          { kind: 'leafy', x: 1180, y: 640, r: 34 },
           { kind: 'leafy', x: 1480, y: 880, r: 38 },
           { kind: 'bush',  x: 1740, y: 740, r: 32 },
           { kind: 'leafy', x: 1160, y: 1380, r: 44 },
@@ -2216,7 +2235,6 @@
       function buildWorld() {
         grassBlades = [];
         flowers = [];
-        stones = [];
         bushes = [];
         people = [];
         bowls = [];
@@ -2245,15 +2263,6 @@
             c: fColors[Math.floor(Math.random() * fColors.length)]
           });
         }
-
-        const stoneSpots = [
-          { x: 820, y: 520, r: 22 }, { x: 1580, y: 420, r: 26 },
-          { x: 760, y: 1260, r: 20 }, { x: 1840, y: 1180, r: 28 },
-          { x: 2340, y: 720, r: 24 }, { x: 340, y: 980, r: 19 }
-        ];
-        stoneSpots.forEach((s) => {
-          if (!isBlocked(s.x, s.y, s.r + 12)) stones.push(s);
-        });
 
         const peopleDefs = FIXED_MAP_BARRIERS.people;
         peopleDefs.forEach((pd) => {
@@ -2451,6 +2460,7 @@
       }
 
       function startGame() {
+        getCleanPlayerName();
         const arch = getCatById(selectedCatId);
         elapsed = 0;
         mouseCount = 0;
@@ -2590,25 +2600,16 @@
             ripples.push({ x: cat.x, y: cat.y, r: 8, life: 0.7, loud: true });
           }
         }
-
-        if (useOrtho && orthoLoaded) return;
-
-        for (const s of stones) {
-          const dx = ent.x - s.x;
-          const dy = ent.y - s.y;
-          const d = Math.hypot(dx, dy);
-          const minD = ent.r + s.r;
-          if (d < minD && d > 0.001) {
-            ent.x += (dx / d) * (minD - d);
-            ent.y += (dy / d) * (minD - d);
-          }
-        }
       }
 
       /* ===================== 10. UPDATE SMYČKA ===================== */
       function update(dt) {
         if (mode !== 'playing' || !cat) return;
         elapsed += dt;
+
+        // Obtížnost roste s časem: kolem 10. minuty (600 s) je hra prakticky nehratelná (~6× rychlejší úbytek)
+        const timeRatio = Math.min(1.5, elapsed / 600);
+        const diffMult = 1 + Math.pow(timeRatio, 1.8) * 5.0;
 
         let ix = 0, iy = 0;
         if (keys.has('w') || keys.has('arrowup')) iy -= 1;
@@ -2654,7 +2655,7 @@
 
         if (exhaustedMoodCd > 0) exhaustedMoodCd = Math.max(0, exhaustedMoodCd - dt);
         if (cat.sprinting) {
-          cat.energy = clamp(cat.energy - cat.arch.energyDrain * dt, 0, 100);
+          cat.energy = clamp(cat.energy - cat.arch.energyDrain * (1 + timeRatio * 1.4) * dt, 0, 100);
           if (cat.energy <= 0 && exhaustedMoodCd <= 0) {
             cat.mood = clamp(cat.mood - 4, 0, 100);
             exhaustedMoodCd = 2.0;
@@ -2664,10 +2665,10 @@
           const moodRegenMult = cat.mood < 40 ? 0.65 : 1.0;
           cat.energy = clamp(cat.energy + cat.arch.energyRegen * moodRegenMult * (mag < 0.05 ? 1.25 : 0.6) * dt, 0, 100);
         }
-        cat.hunger = clamp(cat.hunger - (cat.arch.hungerRate + (cat.sprinting ? 0.65 : 0)) * dt, 0, 100);
+        cat.hunger = clamp(cat.hunger - (cat.arch.hungerRate + (cat.sprinting ? 0.65 : 0)) * diffMult * dt, 0, 100);
 
         const nearPerson = people.some((p) => dist(cat.x, cat.y, p.x, p.y) < 170);
-        let moodMult = 1.0;
+        let moodMult = diffMult;
         if (nearPerson || cat.hidden) moodMult *= 0.6;
         else moodMult *= 1.15;
         if (cat.hunger < 25) moodMult *= 2.0;
@@ -2683,9 +2684,11 @@
         });
 
         bowlTimer += dt;
-        if (bowlTimer > 18 && bowls.length < 5) { bowlTimer = 0; spawnBowl(); }
+        const maxBowls = Math.max(2, Math.round(5 - timeRatio * 2.5));
+        const bowlInterval = 18 + timeRatio * 24;
+        if (bowlTimer > bowlInterval && bowls.length < maxBowls) { bowlTimer = 0; spawnBowl(); }
         preyTimer += dt;
-        if (preyTimer > 7 && prey.length < 14) { preyTimer = 0; spawnPrey(); }
+        if (preyTimer > 7 + timeRatio * 5 && prey.length < 14) { preyTimer = 0; spawnPrey(); }
 
         for (let i = bowls.length - 1; i >= 0; i--) {
           if (dist(cat.x, cat.y, bowls[i].x, bowls[i].y) < cat.r + bowls[i].r + 5) eatBowl(i);
@@ -2719,8 +2722,8 @@
 
           pr.angle = lerpAngle(pr.angle, pr.targetAngle ?? pr.angle, dt * (pr.scared > 0 ? 10 : 5));
           const fleeBoost = pr.scared > 0
-            ? (pr.type === 'mouse' ? 1.85 * (cat.arch.preyFleeMult ?? 1.0) : 1.35)
-            : 1;
+            ? (pr.type === 'mouse' ? 1.85 * (cat.arch.preyFleeMult ?? 1.0) : 1.35) * (1 + timeRatio * 0.65)
+            : 1 + timeRatio * 0.25;
           const prSpd = pr.pauseTimer > 0 ? 0 : (pr.type === 'mouse' ? 46 : 22) * fleeBoost;
           if (prSpd > 0) {
             pr.x += Math.cos(pr.angle) * prSpd * dt;
@@ -2790,7 +2793,7 @@
         else if (cat.sprinting) st = 'Sprintuje';
         else if (cat.sneaking) st = 'Plíží se';
         else if (nearestAction) st = nearestAction.label;
-        hudStatusText.textContent = `${cat.arch.name} • ${st}`;
+        hudStatusText.textContent = `${cat.arch.name} • ${st} • 🔥 ${diffMult.toFixed(1)}×`;
 
         if (cat.hunger <= 0) endGame('Kočičce došlo jídlo a dostala hlad.');
         else if (cat.mood <= 0) endGame('Kočičce klesla nálada na nulu a šla se schovat domů.');
@@ -2809,8 +2812,6 @@
           pets: petCount
         };
         scoreSavedForRun = false;
-        saveScoreBtn.disabled = false;
-        saveScoreStatus.textContent = '';
 
         document.getElementById('goReason').textContent = reason;
         document.getElementById('goTime').textContent = formatTime(elapsed);
@@ -2819,6 +2820,7 @@
         hud.classList.add('hidden');
         gameOverOverlay.classList.remove('hidden');
         syncSettingsUI();
+        submitCurrentScore();
       }
 
       /* ===================== 11. VYKRESLOVÁNÍ ===================== */
@@ -2954,13 +2956,6 @@
           flowers.forEach((f) => {
             ctx.fillStyle = f.c;
             ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
-          });
-
-          stones.forEach((s) => {
-            ctx.fillStyle = 'rgba(25, 35, 20, 0.22)';
-            ctx.beginPath(); ctx.ellipse(s.x + 4, s.y + 5, s.r, s.r * 0.86, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#9aa19c';
-            ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
           });
 
           ponds.forEach((pd) => {

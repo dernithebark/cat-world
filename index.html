@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Kočičí svět — MVP</title>
+  <title>Kočičí svět - Dobrá Voda</title>
   <style>
     /* ===================== ZÁKLADNÍ RESET A TÉMA ===================== */
     :root {
@@ -481,14 +481,6 @@
       font-weight: 700;
     }
 
-    .ortho-status {
-      font-size: 11px;
-      font-weight: 700;
-      color: #4f6348;
-      text-align: center;
-      margin-bottom: 10px;
-    }
-
     .cat-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -745,23 +737,6 @@
       -webkit-user-select: text;
     }
 
-    .save-score-btn {
-      flex-shrink: 0;
-      border: none;
-      border-radius: 12px;
-      background: #4f8c5c;
-      color: #fff;
-      font-size: 13px;
-      font-weight: 800;
-      padding: 10px 12px;
-      cursor: pointer;
-    }
-
-    .save-score-btn:disabled {
-      opacity: 0.6;
-      cursor: default;
-    }
-
     .save-score-status {
       margin-top: 6px;
       font-size: 11.5px;
@@ -838,7 +813,7 @@
       <div class="hud-title-wrap">
         <div id="hudCatBadge" class="hud-cat-badge"></div>
         <div class="hud-title-text">
-          <div class="hud-game-name">Kočičí svět — Dobrá Voda u Pacova</div>
+          <div class="hud-game-name">Kočičí svět - Dobrá Voda</div>
           <div id="hudStatusText" class="hud-sub-status">Na návsi</div>
         </div>
       </div>
@@ -922,24 +897,20 @@
   <div id="menuOverlay" class="overlay">
     <div class="panel">
       <div class="menu-header">
-        <h1>🐾 Kočičí svět — Dobrá Voda u Pacova</h1>
-        <p>Vyber si kočku a proběhni se po reálné ortofoto mapě obce z ČÚZK.</p>
+        <h1>🐾 Kočičí svět - Dobrá Voda</h1>
+        <p>Proběhni se po Dobré Vodě.</p>
         <div class="best-badge">🏆 Nejlepší čas: <span id="bestTimeLabel">0:00</span></div>
       </div>
 
-      <div id="orthoStatus" class="ortho-status">🛰️ Načítám ortofoto Dobrá Voda u Pacova (ČÚZK WMS)…</div>
-
       <div class="save-score-box" style="margin:0 0 12px;">
         <div class="save-score-row">
-          <input id="menuNickInput" class="nick-input" type="text" maxlength="18" placeholder="Tvoje jméno / přezdívka" aria-label="Tvoje jméno" />
+          <input id="menuNickInput" class="nick-input" type="text" maxlength="18" placeholder="Tvoje jméno nebo přezdívka" aria-label="Tvoje jméno nebo přezdívka" />
         </div>
       </div>
 
       <div id="catGrid" class="cat-grid"></div>
 
       <div class="settings-row">
-        <button id="menuMapBtn" class="chip-toggle on" type="button">🗺️ Mapa: Orto</button>
-        <button id="menuBarriersBtn" class="chip-toggle" type="button">🚧 Bariéry: vyp</button>
         <button id="menuSoundBtn" class="chip-toggle on" type="button">🔊 Zvuk: zap</button>
         <button id="menuTouchBtn" class="chip-toggle" type="button">🎮 Dotykové prvky: vyp</button>
         <button id="menuSwapBtn" class="chip-toggle" type="button">↔️ L pohyb / P akce</button>
@@ -989,10 +960,8 @@
   <div id="pauseOverlay" class="overlay hidden">
     <div class="panel panel-compact">
       <h2 style="margin:0 0 6px; font-size:22px;">⏸ Pauza</h2>
-      <p style="margin:0; font-size:13px; color:#5b6952;">Oddechni si nebo přepni podklad mapy.</p>
+      <p style="margin:0; font-size:13px; color:#5b6952;">Oddechni si nebo si uprav nastavení hry.</p>
       <div class="pause-toggles">
-        <button id="pauseMapBtn" class="chip-toggle on" type="button">🗺️ Mapa: Orto</button>
-        <button id="pauseBarriersBtn" class="chip-toggle" type="button">🚧 Bariéry: vyp</button>
         <button id="pauseSoundBtn" class="chip-toggle on" type="button">🔊 Zvuk: zap</button>
         <button id="pauseTouchBtn" class="chip-toggle" type="button">🎮 Dotykové prvky: vyp</button>
         <button id="pauseSwapBtn" class="chip-toggle" type="button">↔️ L pohyb / P akce</button>
@@ -1007,7 +976,7 @@
   <div id="gameOverOverlay" class="overlay hidden">
     <div class="panel panel-compact">
       <h2 style="margin:0 0 4px; font-size:23px;">😿 Výprava skončila</h2>
-      <p id="goReason" style="margin:0; font-size:13px; color:#5b6952;">Došly síly.</p>
+      <p id="goReason" style="margin:0; font-size:13px; color:#5b6952;">Kočičce došly síly.</p>
       <div class="go-stats">
         <div class="go-box"><strong id="goTime">0:00</strong><span>Čas</span></div>
         <div class="go-box"><strong id="goScore">0</strong><span>Body (🐭/🪲)</span></div>
@@ -1028,7 +997,7 @@
     (function () {
       'use strict';
 
-      /* ===================== 1. POMOCNÉ FUNKCE & ORTOFOTO ČÚZK ===================== */
+      /* ===================== 1. POMOCNÉ FUNKCE & ÚLOŽIŠTĚ ===================== */
       const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
       const dist = (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1);
       const lerpAngle = (a, b, t) => {
@@ -1050,122 +1019,6 @@
           return '—';
         }
       };
-
-      // Střed obce Dobrá Voda u Pacova (49.4045° N, 15.0278° E), výřez ~434 × 311 m
-      const ORTHO_BOUNDS = { west: 15.0248, south: 49.4031, east: 15.0308, north: 49.4059 };
-      const ORTHO_BBOX = `${ORTHO_BOUNDS.west},${ORTHO_BOUNDS.south},${ORTHO_BOUNDS.east},${ORTHO_BOUNDS.north}`;
-      const CUZK_ORTHO_URL =
-        'https://ags.cuzk.gov.cz/arcgis1/services/ORTOFOTO/MapServer/WMSServer' +
-        '?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=0&STYLES=' +
-        '&SRS=EPSG:4326&BBOX=' + ORTHO_BBOX +
-        '&WIDTH=1400&HEIGHT=1000&FORMAT=image/jpeg';
-
-      let useOrtho = true;
-      let showBarriers = false;
-      let orthoLoaded = false;
-      let orthoFailed = false;
-      let orthoLabel = 'Dobrá Voda u Pacova (ČÚZK WMS)';
-      const orthoImg = new Image();
-
-      const orthoStatusEl = document.getElementById('orthoStatus');
-      let osmState = 'fixed'; // 'fixed' | 'loading' | 'loaded' | 'fallback'
-      let osmHouses = [];
-      let osmPonds = [];
-
-      function updateOrthoStatusText() {
-        if (!orthoStatusEl) return;
-        const mapSuffix = ` · Pevná mapa: ${FIXED_MAP_BARRIERS.houses.length} domů, ${FIXED_MAP_BARRIERS.ponds.length} vod`;
-        if (!useOrtho) {
-          orthoStatusEl.textContent = '🎨 Aktivní je kreslená mapa' + mapSuffix;
-        } else if (orthoLoaded) {
-          orthoStatusEl.textContent = `🛰️ Ortofoto: ${orthoLabel}${mapSuffix}`;
-        } else if (orthoFailed) {
-          orthoStatusEl.textContent = '⚠️ Živé ortofoto ČÚZK nedostupné (offline/CORS).' + mapSuffix;
-        } else {
-          orthoStatusEl.textContent = '🛰️ Načítám ortofoto Dobrá Voda u Pacova…' + mapSuffix;
-        }
-      }
-
-      orthoImg.onload = () => {
-        orthoLoaded = true;
-        orthoFailed = false;
-        updateOrthoStatusText();
-      };
-      orthoImg.onerror = () => {
-        orthoLoaded = false;
-        orthoFailed = true;
-        updateOrthoStatusText();
-      };
-      orthoImg.src = CUZK_ORTHO_URL;
-
-      function latLonToWorld(lat, lon) {
-        const x = ((lon - ORTHO_BOUNDS.west) / (ORTHO_BOUNDS.east - ORTHO_BOUNDS.west)) * WORLD.w;
-        const y = ((ORTHO_BOUNDS.north - lat) / (ORTHO_BOUNDS.north - ORTHO_BOUNDS.south)) * WORLD.h;
-        return { x, y };
-      }
-
-      async function fetchOsmBarriers() {
-        const { south, west, north, east } = ORTHO_BOUNDS;
-        const query =
-          `[out:json][timeout:15];` +
-          `(` +
-          `way["building"](${south},${west},${north},${east});` +
-          `way["natural"="water"](${south},${west},${north},${east});` +
-          `way["water"](${south},${west},${north},${east});` +
-          `);out geom;`;
-        const endpoints = [
-          'https://overpass-api.de/api/interpreter',
-          'https://overpass.kumi.systems/api/interpreter'
-        ];
-        try {
-          let data = null;
-          for (const url of endpoints) {
-            try {
-              const res = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-                body: 'data=' + encodeURIComponent(query)
-              });
-              if (res.ok) {
-                data = await res.json();
-                break;
-              }
-            } catch (_) {}
-          }
-          if (!data) throw new Error('Overpass API nedostupné');
-          const newHouses = [];
-          const newPonds = [];
-          const roofs = ['#9a5443', '#7c5d49', '#8b4e3e', '#6f5547', '#a25c47'];
-
-          (data.elements || []).forEach((el, idx) => {
-            if (!el.geometry || el.geometry.length < 3) return;
-            const pts = el.geometry.map((g) => latLonToWorld(g.lat, g.lon));
-            if (pts.length > 3 && dist(pts[0].x, pts[0].y, pts[pts.length - 1].x, pts[pts.length - 1].y) < 1) {
-              pts.pop();
-            }
-            const tags = el.tags || {};
-            if (tags.natural === 'water' || tags.water) {
-              newPonds.push({ points: pts });
-            } else if (tags.building) {
-              newHouses.push({ points: pts, roof: roofs[idx % roofs.length] });
-            }
-          });
-
-          if (newHouses.length > 0 || newPonds.length > 0) {
-            osmHouses = newHouses;
-            osmPonds = newPonds;
-            houses = osmHouses;
-            ponds = osmPonds;
-            osmState = 'loaded';
-            relocateEntitiesOutOfBarriers();
-          } else {
-            osmState = 'fallback';
-          }
-        } catch (err) {
-          osmState = 'fallback';
-        }
-        updateOrthoStatusText();
-      }
 
       const STORAGE_KEY = 'kocici_svet_mvp_best_v2';
       const NICK_KEY = 'kocici_svet_nick_v1';
@@ -1219,7 +1072,7 @@
         {
           id: 'mazak',
           name: 'Pouliční mazák',
-          desc: 'Odolný tulák. Z misek vytěží víc, od lidí dostane hlavně pohlazení a občas malý pamlsek.',
+          desc: 'Odolný tulák. Z misek vytěží nejvíc, od lidí dostane hlavně pohlazení a občas malý pamlsek.',
           speedPct: 78,
           staminaPct: 88,
           huntPct: 72,
@@ -1257,7 +1110,7 @@
         {
           id: 'gaucak',
           name: 'Gaučový mazlíček',
-          desc: 'Král lidí: od jedné osoby dostane jídlo až 2× po sobě. Lov myší je pro něj skoro nemožný.',
+          desc: 'Král všech lidí. Od jedné osoby dostane jídlo až 2× po sobě, ale lov myší je pro něj skoro nemožný.',
           speedPct: 68,
           staminaPct: 55,
           huntPct: 22,
@@ -1295,7 +1148,7 @@
         {
           id: 'lovec',
           name: 'Plachý lovec',
-          desc: 'Při plížení skoro neviditelný s obřím bonusem z lovu. Lidé mu ale moc nedůvěřují.',
+          desc: 'Při plížení je skoro neviditelný a z lovu vytěží nejvíc. Lidé mu ale moc nedůvěřují.',
           speedPct: 86,
           staminaPct: 78,
           huntPct: 95,
@@ -1332,8 +1185,8 @@
         },
         {
           id: 'siamka',
-          name: 'Umňkoukaný hladovec',
-          desc: 'Rychlá a věčně hladová. Hlasitým mňaukem přivolá lidi, ale vyplaší všechny myši v okolí.',
+          name: 'Umňoukaný hladovec',
+          desc: 'Hlasitý mňoukal s věčně prázdným bříškem. Mňoukáním snadno získá pozornost, ale vyplaší všechny myši široko daleko.',
           speedPct: 95,
           staminaPct: 25,
           huntPct: 65,
@@ -1561,11 +1414,6 @@
       const catGrid = document.getElementById('catGrid');
       const bestTimeLabel = document.getElementById('bestTimeLabel');
 
-      const menuMapBtn = document.getElementById('menuMapBtn');
-      const pauseMapBtn = document.getElementById('pauseMapBtn');
-      const menuBarriersBtn = document.getElementById('menuBarriersBtn');
-      const pauseBarriersBtn = document.getElementById('pauseBarriersBtn');
-
       const menuSoundBtn = document.getElementById('menuSoundBtn');
       const menuTouchBtn = document.getElementById('menuTouchBtn');
       const menuSwapBtn = document.getElementById('menuSwapBtn');
@@ -1573,7 +1421,6 @@
       const pauseTouchBtn = document.getElementById('pauseTouchBtn');
       const pauseSwapBtn = document.getElementById('pauseSwapBtn');
 
-      const nickInput = document.getElementById('nickInput');
       const menuNickInput = document.getElementById('menuNickInput');
       const saveScoreStatus = document.getElementById('saveScoreStatus');
       const lbSourceLabel = document.getElementById('lbSourceLabel');
@@ -1587,8 +1434,10 @@
       } catch (_) {}
 
       /* ===================== 5. STAV HRY ===================== */
-      const WORLD = { w: 2800, h: 2000, fence: 48 };
+      const WORLD = { w: 7600, h: 6600, fence: 48 };
       const CAM_ZOOM = 1.95;
+      const MAX_MICE = 14;
+      const MAX_BUGS = 16;
       let viewW = window.innerWidth;
       let viewH = window.innerHeight;
       let dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1624,6 +1473,7 @@
       let petCount = 0;
       let bowlTimer = 0;
       let preyTimer = 0;
+      let mouseRespawnTimers = [];
       let exhaustedMoodCd = 0;
       let waterWarnCd = 0;
       let meowSpamCount = 0;
@@ -1819,7 +1669,7 @@
             recent: Array.isArray(data.recent) ? data.recent : [],
             online: true
           };
-          lbSourceLabel.textContent = `🌐 Sdílený žebříček (celkem uloženo her: ${data.total ?? lbData.recent.length})`;
+          lbSourceLabel.textContent = `🌐 Sdílený žebříček (uložených her: ${data.total ?? lbData.recent.length})`;
         } catch (err) {
           const local = loadLocalScores();
           const top = [...local]
@@ -1859,7 +1709,7 @@
           if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
           saveLocalScore(payload);
           scoreSavedForRun = true;
-          saveScoreStatus.textContent = `✅ Uloženo do TOP 10 jako „${cleanNick}“ (stejné jméno se přepisuje).`;
+          saveScoreStatus.textContent = `✅ Uloženo do TOP 10 jako „${cleanNick}“.`;
         } catch (err) {
           saveLocalScore(payload);
           scoreSavedForRun = true;
@@ -1883,7 +1733,7 @@
                 <div class="cat-name">${c.name}</div>
                 <div class="cat-desc">${c.desc}</div>
               </div>
-              <button class="meow-preview-btn" type="button" title="Ukázka mňouknutí">🔊 Mňauk</button>
+              <button class="meow-preview-btn" type="button" title="Ukázka mňouknutí">🔊 Mňouk</button>
             </div>
             <div class="mini-stats">
               <div class="mini-stat-row">
@@ -1927,18 +1777,6 @@
       }
 
       function syncSettingsUI() {
-        const mLabel = useOrtho ? '🗺️ Mapa: Orto' : '🎨 Mapa: Kreslená';
-        menuMapBtn.textContent = mLabel;
-        pauseMapBtn.textContent = mLabel;
-        menuMapBtn.classList.toggle('on', useOrtho);
-        pauseMapBtn.classList.toggle('on', useOrtho);
-
-        const bLabel = showBarriers ? '🚧 Bariéry: zap' : '🚧 Bariéry: vyp';
-        menuBarriersBtn.textContent = bLabel;
-        pauseBarriersBtn.textContent = bLabel;
-        menuBarriersBtn.classList.toggle('on', showBarriers);
-        pauseBarriersBtn.classList.toggle('on', showBarriers);
-
         const sLabel = soundOn ? '🔊 Zvuk: zap' : '🔇 Zvuk: vyp';
         menuSoundBtn.textContent = sLabel;
         pauseSoundBtn.textContent = sLabel;
@@ -1961,7 +1799,6 @@
 
         document.body.classList.toggle('swap-controls', swapControls);
         bestTimeLabel.textContent = formatTime(bestTime);
-        updateOrthoStatusText();
 
         if (mode === 'playing') {
           touchControls.classList.toggle('hidden', !touchEnabled);
@@ -1971,11 +1808,6 @@
           desktopHint.classList.add('hidden');
         }
       }
-
-      menuMapBtn.addEventListener('click', () => { useOrtho = !useOrtho; syncSettingsUI(); });
-      pauseMapBtn.addEventListener('click', () => { useOrtho = !useOrtho; syncSettingsUI(); });
-      menuBarriersBtn.addEventListener('click', () => { showBarriers = !showBarriers; syncSettingsUI(); });
-      pauseBarriersBtn.addEventListener('click', () => { showBarriers = !showBarriers; syncSettingsUI(); });
 
       menuSoundBtn.addEventListener('click', () => { soundOn = !soundOn; syncSettingsUI(); });
       pauseSoundBtn.addEventListener('click', () => { soundOn = !soundOn; syncSettingsUI(); });
@@ -2023,135 +1855,272 @@
       /* ===================== 9. GENEROVÁNÍ SVĚTA ===================== */
       const FIXED_MAP_BARRIERS = {
         houses: [
-          { roof: '#9a5443', points: [{x:1100,y:592},{x:1412,y:609},{x:1412,y:677},{x:1412,y:701},{x:1366,y:701},{x:1363,y:675},{x:1183,y:665},{x:1174,y:710},{x:1413,y:726},{x:1410,y:751},{x:1110,y:755}] },
-          { roof: '#7c5d49', points: [{x:1312,y:365},{x:1298,y:307},{x:1083,y:346},{x:1061,y:241},{x:1312,y:234},{x:1332,y:192},{x:1018,y:188},{x:1013,y:412}] },
-          { roof: '#8b4e3e', points: [{x:959,y:180},{x:1022,y:192},{x:1049,y:78},{x:1298,y:168},{x:1307,y:117},{x:1003,y:22}] },
-          { roof: '#6f5547', points: [{x:1765,y:487},{x:1821,y:482},{x:1819,y:346},{x:1853,y:339},{x:1853,y:305},{x:1743,y:305}] },
-          { roof: '#a25c47', points: [{x:1595,y:599},{x:1600,y:660},{x:1668,y:653},{x:1678,y:799},{x:1624,y:794},{x:1622,y:689},{x:1575,y:697},{x:1561,y:853},{x:1692,y:865},{x:1695,y:823},{x:1726,y:823},{x:1729,y:680},{x:1707,y:587}] },
-          { roof: '#9a5443', points: [{x:2506,y:772},{x:2577,y:867},{x:2720,y:979},{x:2679,y:1028},{x:2711,y:1072},{x:2757,y:1013},{x:2769,y:950},{x:2623,y:816},{x:2659,y:770},{x:2703,y:806},{x:2742,y:845},{x:2769,y:801},{x:2642,y:660}] },
-          { roof: '#7c5d49', points: [{x:2569,y:921},{x:2538,y:977},{x:2618,y:1030},{x:2650,y:984}] },
-          { roof: '#8b4e3e', points: [{x:2516,y:1291},{x:2452,y:1389},{x:2596,y:1486},{x:2674,y:1391}] },
-          { roof: '#6f5547', points: [{x:2080,y:1296},{x:2262,y:1367},{x:2243,y:1425},{x:2070,y:1328},{x:2043,y:1384},{x:2289,y:1476},{x:2352,y:1362},{x:2119,y:1233}] },
-          { roof: '#a25c47', points: [{x:2011,y:1420},{x:2075,y:1449},{x:2265,y:1518},{x:2228,y:1583},{x:2284,y:1647},{x:2370,y:1525},{x:2036,y:1376}] },
-          { roof: '#9a5443', points: [{x:1975,y:1467},{x:2216,y:1596},{x:2323,y:1695},{x:2272,y:1781},{x:2194,y:1744},{x:2240,y:1693},{x:2165,y:1622},{x:1953,y:1525}] },
-          { roof: '#7c5d49', points: [{x:1963,y:1559},{x:2131,y:1686},{x:2175,y:1686},{x:2216,y:1708},{x:2201,y:1742},{x:2067,y:1922},{x:1831,y:1754},{x:1892,y:1659},{x:1938,y:1691},{x:1912,y:1734},{x:2041,y:1822},{x:2119,y:1727},{x:1987,y:1632},{x:1968,y:1652},{x:1936,y:1615}] },
-          { roof: '#8b4e3e', points: [{x:1451,y:1820},{x:1522,y:1808},{x:1524,y:1754},{x:1636,y:1744},{x:1624,y:1693},{x:1434,y:1688}] },
-          { roof: '#6f5547', points: [{x:1312,y:1781},{x:1349,y:1825},{x:1407,y:1761},{x:1368,y:1727}] },
-          { roof: '#a25c47', points: [{x:1278,y:1652},{x:1327,y:1698},{x:1383,y:1610},{x:1334,y:1574}] },
-          { roof: '#9a5443', points: [{x:784,y:1401},{x:781,y:1452},{x:845,y:1467},{x:869,y:1598},{x:908,y:1588},{x:915,y:1445},{x:1083,y:1432},{x:1083,y:1374}] },
-          { roof: '#7c5d49', points: [{x:1127,y:1306},{x:1298,y:1333},{x:1307,y:1235},{x:1363,y:1250},{x:1354,y:1184},{x:1149,y:1167}] },
-          { roof: '#8b4e3e', points: [{x:1322,y:1077},{x:1312,y:1118},{x:1000,y:1135},{x:979,y:994},{x:1276,y:972},{x:1271,y:1026},{x:1203,y:1016},{x:1047,y:1021},{x:1047,y:1079}] },
-          { roof: '#6f5547', points: [{x:1120,y:821},{x:1293,y:811},{x:1278,y:899},{x:1334,y:931},{x:1361,y:816},{x:1332,y:794},{x:1327,y:750},{x:1078,y:770},{x:1059,y:960},{x:1105,y:962},{x:1130,y:960}] },
-          { roof: '#a25c47', points: [{x:1532,y:943},{x:1500,y:1055},{x:1580,y:1082},{x:1617,y:965}] },
-          { roof: '#9a5443', points: [{x:1539,y:1199},{x:1529,y:1276},{x:1573,y:1284},{x:1583,y:1208}] },
-          { roof: '#7c5d49', points: [{x:1610,y:1213},{x:1597,y:1340},{x:1641,y:1350},{x:1658,y:1218}] },
-          { roof: '#8b4e3e', points: [{x:1522,y:1345},{x:1519,y:1384},{x:1556,y:1389},{x:1556,y:1401},{x:1610,y:1418},{x:1607,y:1374},{x:1575,y:1357},{x:1575,y:1350}] },
-          { roof: '#6f5547', points: [{x:1620,y:1948},{x:1675,y:1907},{x:1667,y:1874},{x:1736,y:1810},{x:1766,y:1829},{x:1763,y:1887},{x:1810,y:1929},{x:1794,y:1965},{x:1736,y:2000},{x:1670,y:1998}] },
-          { roof: '#a25c47', points: [{x:695,y:1918},{x:756,y:1968},{x:885,y:1876},{x:938,y:1912},{x:836,y:1992},{x:684,y:1998},{x:642,y:1965}] }
+          { roof: '#9a5443', points: [{x:3500,y:2892},{x:3812,y:2909},{x:3812,y:2977},{x:3812,y:3001},{x:3766,y:3001},{x:3763,y:2975},{x:3583,y:2965},{x:3574,y:3010},{x:3813,y:3026},{x:3810,y:3051},{x:3510,y:3055}] },
+          { roof: '#7c5d49', points: [{x:3712,y:2665},{x:3698,y:2607},{x:3483,y:2646},{x:3461,y:2541},{x:3717,y:2546},{x:3721,y:2498},{x:3418,y:2488},{x:3413,y:2712}] },
+          { roof: '#8b4e3e', points: [{x:3359,y:2480},{x:3422,y:2492},{x:3454,y:2398},{x:3666,y:2470},{x:3682,y:2435},{x:3519,y:2352},{x:3403,y:2322}] },
+          { roof: '#6f5547', points: [{x:4165,y:2787},{x:4221,y:2782},{x:4211,y:2646},{x:4255,y:2646},{x:4253,y:2605},{x:4143,y:2605}] },
+          { roof: '#a25c47', points: [{x:3995,y:2899},{x:4000,y:2960},{x:4068,y:2953},{x:4078,y:3099},{x:4024,y:3094},{x:4022,y:2989},{x:3975,y:2997},{x:3961,y:3153},{x:4092,y:3165},{x:4095,y:3123},{x:4126,y:3123},{x:4129,y:2980},{x:4107,y:2887}] },
+          { roof: '#9a5443', points: [{x:4906,y:3072},{x:4977,y:3167},{x:5120,y:3279},{x:5079,y:3328},{x:5111,y:3372},{x:5157,y:3313},{x:5169,y:3250},{x:5023,y:3116},{x:5059,y:3070},{x:5103,y:3106},{x:5142,y:3145},{x:5169,y:3101},{x:5042,y:2960}] },
+          { roof: '#7c5d49', points: [{x:4969,y:3221},{x:4938,y:3277},{x:5018,y:3330},{x:5050,y:3284}] },
+          { roof: '#8b4e3e', points: [{x:4916,y:3591},{x:4852,y:3689},{x:4996,y:3786},{x:5062,y:3686}] },
+          { roof: '#6f5547', points: [{x:4480,y:3596},{x:4654,y:3673},{x:4645,y:3715},{x:4470,y:3628},{x:4453,y:3669},{x:4680,y:3781},{x:4752,y:3662},{x:4519,y:3533}] },
+          { roof: '#a25c47', points: [{x:4411,y:3720},{x:4475,y:3749},{x:4648,y:3836},{x:4628,y:3883},{x:4693,y:3932},{x:4759,y:3839},{x:4436,y:3676}] },
+          { roof: '#9a5443', points: [{x:4381,y:3773},{x:4616,y:3896},{x:4723,y:3995},{x:4672,y:4081},{x:4610,y:4042},{x:4640,y:3993},{x:4565,y:3922},{x:4353,y:3825}] },
+          { roof: '#7c5d49', points: [{x:4363,y:3859},{x:4542,y:3984},{x:4587,y:4013},{x:4578,y:4044},{x:4591,y:4066},{x:4467,y:4222},{x:4231,y:4054},{x:4292,y:3959},{x:4338,y:3991},{x:4312,y:4034},{x:4441,y:4122},{x:4519,y:4027},{x:4387,y:3932},{x:4368,y:3952},{x:4336,y:3915}] },
+          { roof: '#8b4e3e', points: [{x:3860,y:4118},{x:3921,y:4115},{x:3915,y:4055},{x:4024,y:4049},{x:4022,y:3996},{x:3846,y:3992}] },
+          { roof: '#6f5547', points: [{x:3712,y:4081},{x:3745,y:4114},{x:3800,y:4067},{x:3766,y:4030}] },
+          { roof: '#a25c47', points: [{x:3678,y:3952},{x:3724,y:3985},{x:3780,y:3910},{x:3734,y:3874}] },
+          { roof: '#9a5443', points: [{x:3184,y:3701},{x:3181,y:3752},{x:3246,y:3748},{x:3242,y:3889},{x:3308,y:3888},{x:3315,y:3745},{x:3483,y:3732},{x:3483,y:3674}] },
+          { roof: '#7c5d49', points: [{x:3527,y:3606},{x:3698,y:3633},{x:3706,y:3545},{x:3763,y:3550},{x:3769,y:3484},{x:3549,y:3467}] },
+          { roof: '#8b4e3e', points: [{x:3722,y:3377},{x:3712,y:3418},{x:3400,y:3435},{x:3379,y:3294},{x:3676,y:3272},{x:3674,y:3320},{x:3603,y:3316},{x:3447,y:3321},{x:3447,y:3379}] },
+          { roof: '#6f5547', points: [{x:3520,y:3121},{x:3693,y:3111},{x:3668,y:3218},{x:3734,y:3231},{x:3761,y:3116},{x:3732,y:3094},{x:3727,y:3050},{x:3478,y:3070},{x:3459,y:3260},{x:3505,y:3262},{x:3530,y:3260}] },
+          { roof: '#a25c47', points: [{x:3932,y:3243},{x:3900,y:3355},{x:3980,y:3382},{x:4017,y:3265}] },
+          { roof: '#9a5443', points: [{x:3939,y:3499},{x:3929,y:3576},{x:3973,y:3584},{x:3983,y:3508}] },
+          { roof: '#7c5d49', points: [{x:4012,y:3516},{x:3995,y:3643},{x:4043,y:3656},{x:4058,y:3518}] },
+          { roof: '#8b4e3e', points: [{x:3922,y:3645},{x:3919,y:3684},{x:3956,y:3689},{x:3955,y:3712},{x:4001,y:3719},{x:4007,y:3674},{x:3974,y:3672},{x:3969,y:3650}] },
+          { roof: '#6f5547', points: [{x:4020,y:4248},{x:4075,y:4207},{x:4067,y:4174},{x:4136,y:4110},{x:4166,y:4129},{x:4163,y:4187},{x:4210,y:4229},{x:4194,y:4265},{x:4133,y:4324},{x:4093,y:4348}] },
+          { roof: '#a25c47', points: [{x:3095,y:4218},{x:3156,y:4268},{x:3285,y:4176},{x:3338,y:4212},{x:3197,y:4322},{x:3162,y:4355},{x:3042,y:4265}] },
+          { roof: '#9a5443', points: [{x:3239,y:4737},{x:3317,y:4664},{x:3395,y:4730},{x:3430,y:4697},{x:3333,y:4594},{x:3264,y:4645},{x:3198,y:4709},{x:3202,y:4715}] },
+          { roof: '#7c5d49', points: [{x:2972,y:4660},{x:2971,y:4729},{x:3049,y:4731},{x:3046,y:4667}] },
+          { roof: '#8b4e3e', points: [{x:3257,y:4508},{x:3336,y:4555},{x:3438,y:4444},{x:3400,y:4412},{x:3323,y:4495},{x:3281,y:4480}] },
+          { roof: '#6f5547', points: [{x:3544,y:4901},{x:3655,y:5112},{x:3837,y:4992},{x:3810,y:4931},{x:3687,y:4807},{x:3638,y:4844},{x:3666,y:4883},{x:3762,y:4970},{x:3690,y:5028},{x:3625,y:4928},{x:3634,y:4908},{x:3589,y:4875}] },
+          { roof: '#a25c47', points: [{x:3668,y:4742},{x:3767,y:4656},{x:3856,y:4750},{x:3943,y:4871},{x:3862,y:4913},{x:3876,y:4973},{x:4024,y:4893},{x:3933,y:4751},{x:3788,y:4579},{x:3629,y:4690}] },
+          { roof: '#9a5443', points: [{x:3939,y:4440},{x:4093,y:4611},{x:3930,y:4732},{x:3791,y:4567},{x:3839,y:4533}] },
+          { roof: '#7c5d49', points: [{x:3809,y:5085},{x:3858,y:5175},{x:3922,y:5128},{x:3868,y:5047}] },
+          { roof: '#8b4e3e', points: [{x:4218,y:4493},{x:4363,y:4702},{x:4500,y:4602},{x:4379,y:4387},{x:4327,y:4417},{x:4427,y:4593},{x:4391,y:4619},{x:4270,y:4462}] },
+          { roof: '#6f5547', points: [{x:4138,y:5512},{x:4155,y:5580},{x:4235,y:5553},{x:4216,y:5493}] },
+          { roof: '#a25c47', points: [{x:4273,y:5427},{x:4304,y:5488},{x:4351,y:5467},{x:4384,y:5512},{x:4439,y:5488},{x:4379,y:5391}] },
+          { roof: '#9a5443', points: [{x:4518,y:5332},{x:4530,y:5369},{x:4460,y:5388},{x:4479,y:5443},{x:4568,y:5410},{x:4557,y:5366},{x:4577,y:5352},{x:4559,y:5313}] },
+          { roof: '#7c5d49', points: [{x:3989,y:5282},{x:4031,y:5381},{x:4116,y:5351},{x:4060,y:5254}] },
+          { roof: '#8b4e3e', points: [{x:5425,y:3230},{x:5523,y:3333},{x:5968,y:2986},{x:5877,y:2872}] },
+          { roof: '#6f5547', points: [{x:5618,y:3344},{x:5701,y:3446},{x:6049,y:3179},{x:5968,y:3077}] },
+          { roof: '#a25c47', points: [{x:5779,y:3439},{x:5863,y:3545},{x:6151,y:3308},{x:6070,y:3203}] },
+          { roof: '#9a5443', points: [{x:5840,y:3681},{x:5941,y:3798},{x:6411,y:3461},{x:6291,y:3342}] },
+          { roof: '#7c5d49', points: [{x:6152,y:3792},{x:6285,y:3926},{x:6592,y:3662},{x:6463,y:3521}] },
+          { roof: '#8b4e3e', points: [{x:4152,y:5739},{x:4179,y:5817},{x:4280,y:5796},{x:4255,y:5707}] },
+          { roof: '#6f5547', points: [{x:3474,y:1615},{x:3469,y:1688},{x:3535,y:1693},{x:3538,y:1620}] },
+          { roof: '#a25c47', points: [{x:3238,y:4737},{x:3340,y:4813},{x:3440,y:4729},{x:3471,y:4757},{x:3354,y:4869},{x:3185,y:4742},{x:3199,y:4711}] },
+          { roof: '#9a5443', points: [{x:3302,y:1616},{x:3304,y:1685},{x:3357,y:1687},{x:3358,y:1614}] }
         ],
         ponds: [
-          { points: [{x:1965,y:709},{x:1882,y:787},{x:1885,y:850},{x:1890,y:931},{x:1948,y:977},{x:2031,y:972},{x:2119,y:931},{x:2145,y:875},{x:2180,y:806},{x:2172,y:741},{x:2124,y:692},{x:2058,y:680}] },
-          { points: [{x:1471,y:0},{x:1534,y:78},{x:1558,y:158},{x:1622,y:190},{x:1741,y:195},{x:1802,y:173},{x:1851,y:129},{x:1846,y:83},{x:1836,y:24},{x:1800,y:7}] },
-          { points: [{x:1133,y:2000},{x:1149,y:1868},{x:1186,y:1829},{x:1237,y:1815},{x:1290,y:1834},{x:1322,y:1871},{x:1337,y:1944},{x:1338,y:2000}] }
+          { points: [{x:4365,y:3009},{x:4282,y:3087},{x:4285,y:3150},{x:4300,y:3206},{x:4362,y:3249},{x:4431,y:3272},{x:4519,y:3231},{x:4545,y:3175},{x:4580,y:3106},{x:4572,y:3041},{x:4524,y:2992},{x:4458,y:2980}] },
+          { points: [{x:3914,y:2204},{x:3878,y:2267},{x:3902,y:2393},{x:4022,y:2490},{x:4141,y:2495},{x:4202,y:2473},{x:4275,y:2406},{x:4260,y:2308},{x:4206,y:2211},{x:4042,y:2180}] },
+          { points: [{x:3634,y:4336},{x:3546,y:4309},{x:3527,y:4232},{x:3561,y:4146},{x:3637,y:4115},{x:3690,y:4134},{x:3722,y:4171},{x:3737,y:4244},{x:3723,y:4297}] },
+          { points: [{x:3770,y:2070},{x:3765,y:2112},{x:3805,y:2147},{x:3853,y:2147},{x:3897,y:2133},{x:3916,y:2090},{x:3897,y:2044},{x:3844,y:2026},{x:3801,y:2044}] }
+        ],
+        ponds: [
+          { points: [{x:4365,y:3009},{x:4282,y:3087},{x:4285,y:3150},{x:4290,y:3231},{x:4348,y:3277},{x:4431,y:3272},{x:4519,y:3231},{x:4545,y:3175},{x:4580,y:3106},{x:4572,y:3041},{x:4524,y:2992},{x:4458,y:2980}] },
+          { points: [{x:3914,y:2204},{x:3878,y:2267},{x:3902,y:2393},{x:4022,y:2490},{x:4141,y:2495},{x:4202,y:2473},{x:4275,y:2406},{x:4260,y:2308},{x:4206,y:2211},{x:4042,y:2180}] },
+          { points: [{x:3634,y:4336},{x:3566,y:4310},{x:3546,y:4213},{x:3572,y:4135},{x:3637,y:4115},{x:3690,y:4134},{x:3722,y:4171},{x:3737,y:4244},{x:3723,y:4297}] }
         ],
         people: [
-          { name: 'Teta', x: 2220, y: 1543, shirt: '#c76d5b' },
-          { name: 'Děda', x: 1840, y: 370, shirt: '#4f7a9c' },
-          { name: 'Paní', x: 969, y: 1502, shirt: '#8b6fa8' },
-          { name: 'Kluk', x: 2290, y: 428, shirt: '#5b8f64' },
-          { name: 'Babička', x: 1444, y: 671, shirt: '#c48f48' },
-          { name: 'Starosta', x: 1492, y: 996, shirt: '#c76d5b' },
-          { name: 'Holčička', x: 389, y: 1190, shirt: '#9c4f6e' },
-          { name: 'Pán', x: 1520, y: 1952, shirt: '#8b6fa8' }
+          { name: 'Teta', x: 2278, y: 5591, shirt: '#c76d5b' },
+          { name: 'Děda', x: 4259, y: 3317, shirt: '#4f7a9c' },
+          { name: 'Paní', x: 3465, y: 4249, shirt: '#8b6fa8' },
+          { name: 'Kluk', x: 4739, y: 2734, shirt: '#5b8f64' },
+          { name: 'Babička', x: 3884, y: 3030, shirt: '#c48f48' },
+          { name: 'Starosta', x: 3892, y: 3296, shirt: '#c76d5b' },
+          { name: 'Děvče', x: 2789, y: 3490, shirt: '#9c4f6e' },
+          { name: 'Pán', x: 3920, y: 4252, shirt: '#8b6fa8' },
+          { name: 'Traktorista', x: 6044, y: 3850, shirt: '#5b8f64' },
+          { name: 'Strejda', x: 4184, y: 3795, shirt: '#c48f48' },
+          { name: 'Turista', x: 1351, y: 443, shirt: '#c76d5b' }
         ],
         bowlZones: [
-          { label: 'Severní dvůr', x: 1138, y: 289, r: 50 },
-          { label: 'U návsi', x: 1704, y: 1306, r: 210 },
-          { label: 'Západní zahrada', x: 1269, y: 691, r: 45 },
-          { label: 'Východní cesta', x: 2025, y: 1771, r: 90 },
-          { label: 'Oblast 5', x: 2672, y: 824, r: 75 },
-          { label: 'Oblast 6', x: 1004, y: 1479, r: 65 },
-          { label: 'Oblast 7', x: 1276, y: 1060, r: 50 }
+          { label: 'Severní dvůr', x: 3540, y: 2594, r: 50 },
+          { label: 'U návsi', x: 4075, y: 3493, r: 150 },
+          { label: 'Západní zahrada', x: 3695, y: 3015, r: 45 },
+          { label: 'Východní cesta', x: 4426, y: 4071, r: 90 },
+          { label: 'Oblast 5', x: 5072, y: 3124, r: 75 },
+          { label: 'Oblast 6', x: 3380, y: 3802, r: 65 },
+          { label: 'Oblast 7', x: 3676, y: 3360, r: 50 },
+          { label: 'Oblast 8', x: 5566, y: 3350, r: 145 },
+          { label: 'Oblast 9', x: 3775, y: 4802, r: 120 },
+          { label: 'Oblast 10', x: 3449, y: 1654, r: 120 },
+          { label: 'Oblast 11', x: 4535, y: 3814, r: 175 }
         ],
-        // Cesty Dobré Vody z mapa-dobra-voda-v4 (1).json (18 úseků)
+        // Skryté zóny spawnu myší (hráči se nezobrazují)
+        mouseZones: [
+          { label: 'Myší zóna 1', x: 6220, y: 3380, r: 480, weight: 3 },
+          { label: 'Myší zóna 2', x: 883, y: 1372, r: 1190, weight: 2 },
+          { label: 'Myší zóna 3', x: 4516, y: 5766, r: 140, weight: 1 },
+          { label: 'Myší zóna 4', x: 1901, y: 5063, r: 1200, weight: 1 },
+          { label: 'Myší zóna 5', x: 4410, y: 6336, r: 430, weight: 3 },
+          { label: 'Myší zóna 6', x: 3186, y: 5251, r: 560, weight: 1 },
+          { label: 'Myší zóna 7', x: 6377, y: 1507, r: 1200, weight: 2 },
+          { label: 'Myší zóna 8', x: 3862, y: 1146, r: 1020, weight: 2 },
+          { label: 'Myší zóna 9', x: 939, y: 3399, r: 1180, weight: 1 },
+          { label: 'Myší zóna 10', x: 6250, y: 5120, r: 360, weight: 2 }
+        ],
+        // Skryté zóny spawnu myší (hráči se nezobrazují)
+        mouseZones: [
+          { label: 'Myší zóna 1', x: 6220, y: 3380, r: 480, weight: 3 },
+          { label: 'Myší zóna 2', x: 883, y: 1372, r: 1190, weight: 2 },
+          { label: 'Myší zóna 3', x: 4516, y: 5766, r: 140, weight: 1 },
+          { label: 'Myší zóna 4', x: 1901, y: 5063, r: 1200, weight: 1 },
+          { label: 'Myší zóna 5', x: 4410, y: 6340, r: 100, weight: 3 },
+          { label: 'Myší zóna 6', x: 3186, y: 5258, r: 560, weight: 1 },
+          { label: 'Myší zóna 7', x: 6377, y: 1507, r: 1200, weight: 2 }
+        ],
         roads: [
-          { width: 64, points: [{x:1168,y:0},{x:1296,y:76},{x:1362,y:107},{x:1517,y:372},{x:1787,y:655},{x:1864,y:1009},{x:2322,y:948},{x:2786,y:1159}] },
-          { width: 58, points: [{x:1545,y:433},{x:1566,y:532},{x:1492,y:884},{x:1388,y:1351},{x:1435,y:1911},{x:1530,y:1976}] },
-          { width: 48, points: [{x:1867,y:1043},{x:1844,y:1200},{x:1817,y:1360},{x:1802,y:1523},{x:1536,y:1982}] },
-          { width: 22, points: [{x:197,y:1982},{x:194,y:1256},{x:1068,y:1144},{x:1411,y:1161}] },
-          { width: 46, points: [{x:1785,y:619},{x:1888,y:415},{x:1927,y:198},{x:1924,y:15}] },
-          { width: 52, points: [{x:1388,y:1413},{x:1302,y:1546},{x:1177,y:1700},{x:1074,y:1872},{x:1059,y:1988}] },
-          { width: 24, points: [{x:1876,y:1179},{x:1986,y:1268},{x:2238,y:1392}] },
-          { width: 26, points: [{x:1847,y:1375},{x:2010,y:1449}] },
-          { width: 24, points: [{x:1832,y:1437},{x:1962,y:1549}] },
-          { width: 26, points: [{x:1805,y:1561},{x:1906,y:1650}] },
-          { width: 18, points: [{x:1165,y:15},{x:653,y:9},{x:561,y:400},{x:367,y:1323}] },
-          { width: 24, points: [{x:1450,y:981},{x:1293,y:936}] },
-          { width: 32, points: [{x:1515,y:747},{x:1414,y:726}] },
-          { width: 22, points: [{x:1361,y:1321},{x:1251,y:1502},{x:1162,y:1546},{x:1076,y:1520},{x:1130,y:1555},{x:1130,y:1615},{x:1112,y:1700},{x:1074,y:1816}] },
-          { width: 36, points: [{x:1518,y:892},{x:1823,y:924}] },
-          { width: 32, points: [{x:1453,y:1191},{x:1823,y:1114},{x:1850,y:1037}] },
-          { width: 18, points: [{x:1891,y:1075},{x:1980,y:1037},{x:1906,y:1052},{x:2102,y:1185},{x:2226,y:1262},{x:2451,y:1345}] },
-          { width: 18, points: [{x:1837,y:774},{x:2062,y:552},{x:2226,y:488},{x:2451,y:414},{x:2800,y:790}] }
+          { width: 56, points: [{x:-137,y:428},{x:293,y:425},{x:722,y:421},{x:1581,y:414},{x:2065,y:826},{x:2548,y:1237},{x:2802,y:1656},{x:3056,y:2075},{x:3701,y:2368},{x:4187,y:2955},{x:4264,y:3309},{x:4883,y:3352},{x:5299,y:3558},{x:5715,y:3763},{x:6035,y:4168},{x:6355,y:4573},{x:6435,y:4978},{x:6639,y:6833}] },
+          { width: 46, points: [{x:3264,y:-116},{x:3436,y:492},{x:3565,y:1237},{x:3603,y:2120},{x:3970,y:2717},{x:3788,y:3651},{x:3835,y:4211},{x:3920,y:4277}] },
+          { width: 48, points: [{x:4283,y:3275},{x:4244,y:3500},{x:4217,y:3660},{x:4202,y:3823},{x:3930,y:4276}] },
+          { width: 22, points: [{x:2279,y:5611},{x:2358,y:5098},{x:2398,y:4841},{x:2437,y:4584},{x:2477,y:4327},{x:2516,y:4070},{x:2594,y:3556},{x:3031,y:3500},{x:3468,y:3444},{x:3832,y:3461}] },
+          { width: 46, points: [{x:4177,y:2940},{x:4348,y:2763},{x:4321,y:1713},{x:4640,y:1286},{x:5008,y:1008},{x:5792,y:614},{x:6494,y:267},{x:7195,y:-81}] },
+          { width: 52, points: [{x:3795,y:3713},{x:3702,y:3846},{x:3597,y:3985},{x:3492,y:4124},{x:3432,y:4360},{x:3651,y:4524},{x:3929,y:4273}] },
+          { width: 24, points: [{x:4248,y:3479},{x:4386,y:3568},{x:4638,y:3692}] },
+          { width: 26, points: [{x:4215,y:3675},{x:4410,y:3749}] },
+          { width: 24, points: [{x:4210,y:3737},{x:4362,y:3849}] },
+          { width: 26, points: [{x:4180,y:3861},{x:4306,y:3950}] },
+          { width: 18, points: [{x:3568,y:2300},{x:3088,y:2189},{x:3053,y:2309},{x:2961,y:2700},{x:2916,y:2906},{x:2870,y:3112},{x:2825,y:3318},{x:2779,y:3524}] },
+          { width: 24, points: [{x:3871,y:3281},{x:3686,y:3237}] },
+          { width: 32, points: [{x:3921,y:3047},{x:3814,y:3026}] },
+          { width: 22, points: [{x:3795,y:3621},{x:3651,y:3802},{x:3562,y:3846},{x:3421,y:3813},{x:3530,y:3855},{x:3530,y:3915},{x:3512,y:4000},{x:3474,y:4116}] },
+          { width: 36, points: [{x:3892,y:3192},{x:4246,y:3224}] },
+          { width: 32, points: [{x:3823,y:3491},{x:4223,y:3414},{x:4252,y:3235}] },
+          { width: 18, points: [{x:4296,y:3285},{x:4317,y:3346},{x:4367,y:3387},{x:4502,y:3485},{x:4626,y:3562},{x:4851,y:3645}] },
+          { width: 18, points: [{x:4213,y:3074},{x:4462,y:2852},{x:4626,y:2788},{x:4851,y:2714},{x:5343,y:3237}] },
+          { width: 38, points: [{x:3973,y:4238},{x:4440,y:4845},{x:4632,y:5129},{x:6481,y:5529}] },
+          { width: 36, points: [{x:4636,y:5059},{x:4674,y:5868},{x:4224,y:5996},{x:2055,y:6940},{x:1143,y:7292}] },
+          { width: 52, points: [{x:4616,y:5083},{x:4478,y:5171},{x:4339,y:5259},{x:4200,y:5347},{x:4061,y:5435},{x:4095,y:5573},{x:4128,y:5710},{x:4161,y:5848},{x:4194,y:5985}] },
+          { width: 38, points: [{x:6001,y:4112},{x:5229,y:4427},{x:4434,y:4801},{x:4338,y:4923},{x:4162,y:5041},{x:3906,y:5259},{x:3469,y:5430},{x:3250,y:5430},{x:2823,y:5494},{x:2428,y:5574},{x:1906,y:5702},{x:1660,y:5835},{x:-141,y:6396}] },
+          { width: 42, points: [{x:4117,y:4431},{x:3978,y:4402},{x:3795,y:4446},{x:3584,y:4589},{x:3621,y:4870}] },
+          { width: 40, points: [{x:3583,y:4496},{x:3599,y:4585},{x:3585,y:4657},{x:3484,y:4700}] },
+          { width: 102, points: [{x:5168,y:3469},{x:5412,y:3207},{x:5834,y:2862},{x:5940,y:2785},{x:6137,y:2758},{x:6391,y:3036},{x:6512,y:3434},{x:5972,y:2864}] },
+          { width: 118, points: [{x:5404,y:3303},{x:5619,y:3421},{x:5908,y:3809},{x:6126,y:3907},{x:6409,y:3945},{x:6721,y:3824},{x:6632,y:3583},{x:6426,y:3418},{x:6164,y:3179},{x:5917,y:2878}] },
+          { width: 96, points: [{x:5999,y:3023},{x:5557,y:3389}] },
+          { width: 94, points: [{x:6070,y:3164},{x:5693,y:3517}] },
+          { width: 120, points: [{x:6244,y:3294},{x:5813,y:3639}] },
+          { width: 100, points: [{x:6462,y:3480},{x:5975,y:3815}] },
+          { width: 92, points: [{x:5776,y:3818},{x:5878,y:3765}] },
+          { width: 52, points: [{x:6004,y:4101},{x:6489,y:3896},{x:7383,y:3455},{x:8002,y:3148},{x:8692,y:2712}] },
+          { width: 52, points: [{x:3862,y:3512},{x:3950,y:3616},{x:4018,y:3681},{x:4107,y:3721},{x:4170,y:3781}] },
+          { width: 58, points: [{x:4220,y:3578},{x:4094,y:3555},{x:4056,y:3567},{x:4113,y:3605},{x:4056,y:3724},{x:4064,y:3647},{x:4084,y:3672},{x:4043,y:3613}] },
+          { width: 38, points: [{x:3060,y:2040},{x:1766,y:2437},{x:1208,y:2586},{x:-376,y:3016}] },
+          { width: 120, points: [{x:5830,y:2894},{x:6058,y:3173},{x:6607,y:3701},{x:6565,y:3812},{x:6157,y:3869},{x:6319,y:3692},{x:6247,y:3731},{x:6082,y:3821},{x:5821,y:3569},{x:5707,y:3473},{x:5545,y:3293},{x:5953,y:3002}] }
         ],
-        // Stromy a keře z mapa-dobra-voda-v4 (1).json (42 prvků)
         trees: [
-          { kind: 'leafy', x: 1480, y: 880, r: 38 },
-          { kind: 'bush',  x: 1740, y: 740, r: 32 },
-          { kind: 'leafy', x: 1160, y: 1380, r: 44 },
-          { kind: 'bush',  x: 2083, y: 1075, r: 58 },
-          { kind: 'bush',  x: 2170, y: 1060, r: 54 },
-          { kind: 'bush',  x: 2266, y: 1056, r: 52 },
-          { kind: 'bush',  x: 2393, y: 1089, r: 50 },
-          { kind: 'leafy', x: 2305, y: 1100, r: 34 },
-          { kind: 'leafy', x: 2468, y: 1134, r: 34 },
-          { kind: 'leafy', x: 2468, y: 1078, r: 42 },
-          { kind: 'leafy', x: 789, y: 700, r: 20 },
-          { kind: 'leafy', x: 758, y: 761, r: 24 },
-          { kind: 'leafy', x: 769, y: 277, r: 50 },
-          { kind: 'leafy', x: 551, y: 515, r: 40 },
-          { kind: 'leafy', x: 720, y: 1606, r: 50 },
-          { kind: 'leafy', x: 659, y: 1523, r: 34 },
-          { kind: 'leafy', x: 601, y: 1592, r: 34 },
-          { kind: 'leafy', x: 2172, y: 432, r: 44 },
-          { kind: 'leafy', x: 2084, y: 498, r: 58 },
-          { kind: 'leafy', x: 2051, y: 405, r: 46 },
-          { kind: 'leafy', x: 2078, y: 297, r: 48 },
-          { kind: 'leafy', x: 2133, y: 371, r: 38 },
-          { kind: 'leafy', x: 1995, y: 341, r: 34 },
-          { kind: 'leafy', x: 1993, y: 233, r: 54 },
-          { kind: 'leafy', x: 2062, y: 173, r: 34 },
-          { kind: 'leafy', x: 2004, y: 137, r: 34 },
-          { kind: 'leafy', x: 2023, y: 57, r: 40 },
-          { kind: 'leafy', x: 2669, y: 1230, r: 46 },
-          { kind: 'leafy', x: 2738, y: 1330, r: 50 },
-          { kind: 'leafy', x: 2744, y: 1252, r: 44 },
-          { kind: 'leafy', x: 1846, y: 1893, r: 42 },
-          { kind: 'leafy', x: 2070, y: 233, r: 34 },
-          { kind: 'leafy', x: 847, y: 1332, r: 42 },
-          { kind: 'leafy', x: 929, y: 1308, r: 36 },
-          { kind: 'leafy', x: 761, y: 1277, r: 52 },
-          { kind: 'leafy', x: 2633, y: 1747, r: 34 },
-          { kind: 'leafy', x: 532, y: 1263, r: 34 },
-          { kind: 'leafy', x: 2653, y: 1584, r: 50 },
-          { kind: 'leafy', x: 2012, y: 311, r: 42 },
-          { kind: 'leafy', x: 1968, y: 418, r: 34 },
-          { kind: 'leafy', x: 2006, y: 479, r: 34 },
-          { kind: 'leafy', x: 1948, y: 305, r: 34 }
+          { kind: 'bush',  x: 4140, y: 3040, r: 32 },
+          { kind: 'leafy', x: 3560, y: 3680, r: 44 },
+          { kind: 'bush',  x: 4483, y: 3375, r: 58 },
+          { kind: 'bush',  x: 4576, y: 3405, r: 54 },
+          { kind: 'bush',  x: 4659, y: 3444, r: 52 },
+          { kind: 'bush',  x: 4745, y: 3437, r: 50 },
+          { kind: 'leafy', x: 4718, y: 3487, r: 34 },
+          { kind: 'leafy', x: 4826, y: 3454, r: 34 },
+          { kind: 'leafy', x: 4778, y: 3515, r: 42 },
+          { kind: 'leafy', x: 3189, y: 3000, r: 20 },
+          { kind: 'leafy', x: 3158, y: 3061, r: 24 },
+          { kind: 'leafy', x: 3169, y: 2577, r: 50 },
+          { kind: 'leafy', x: 2951, y: 2815, r: 40 },
+          { kind: 'leafy', x: 3120, y: 3906, r: 50 },
+          { kind: 'leafy', x: 3059, y: 3823, r: 34 },
+          { kind: 'leafy', x: 3001, y: 3892, r: 34 },
+          { kind: 'leafy', x: 4572, y: 2732, r: 44 },
+          { kind: 'leafy', x: 4484, y: 2798, r: 58 },
+          { kind: 'leafy', x: 4451, y: 2705, r: 46 },
+          { kind: 'leafy', x: 4478, y: 2597, r: 48 },
+          { kind: 'leafy', x: 4533, y: 2671, r: 38 },
+          { kind: 'leafy', x: 4395, y: 2641, r: 34 },
+          { kind: 'leafy', x: 4393, y: 2533, r: 54 },
+          { kind: 'leafy', x: 4462, y: 2473, r: 34 },
+          { kind: 'leafy', x: 4404, y: 2437, r: 34 },
+          { kind: 'leafy', x: 4423, y: 2357, r: 40 },
+          { kind: 'leafy', x: 5069, y: 3530, r: 46 },
+          { kind: 'leafy', x: 5138, y: 3630, r: 50 },
+          { kind: 'leafy', x: 5144, y: 3552, r: 44 },
+          { kind: 'leafy', x: 4246, y: 4193, r: 42 },
+          { kind: 'leafy', x: 4470, y: 2533, r: 34 },
+          { kind: 'leafy', x: 3247, y: 3632, r: 42 },
+          { kind: 'leafy', x: 3329, y: 3608, r: 36 },
+          { kind: 'leafy', x: 3161, y: 3577, r: 52 },
+          { kind: 'leafy', x: 5033, y: 4047, r: 34 },
+          { kind: 'leafy', x: 2932, y: 3563, r: 34 },
+          { kind: 'leafy', x: 5053, y: 3884, r: 50 },
+          { kind: 'leafy', x: 4412, y: 2611, r: 42 },
+          { kind: 'leafy', x: 4368, y: 2718, r: 34 },
+          { kind: 'leafy', x: 4406, y: 2779, r: 34 },
+          { kind: 'leafy', x: 4348, y: 2605, r: 34 },
+          { kind: 'leafy', x: 5232, y: 3640, r: 34 },
+          { kind: 'leafy', x: 5249, y: 3730, r: 34 },
+          { kind: 'leafy', x: 5351, y: 3669, r: 34 },
+          { kind: 'leafy', x: 5397, y: 3813, r: 34 },
+          { kind: 'leafy', x: 5314, y: 3751, r: 34 },
+          { kind: 'leafy', x: 5401, y: 3735, r: 34 },
+          { kind: 'leafy', x: 5446, y: 3771, r: 34 },
+          { kind: 'leafy', x: 5495, y: 3866, r: 34 },
+          { kind: 'leafy', x: 5590, y: 3837, r: 34 },
+          { kind: 'leafy', x: 5503, y: 3751, r: 42 },
+          { kind: 'leafy', x: 5507, y: 3899, r: 46 },
+          { kind: 'leafy', x: 5610, y: 3923, r: 56 },
+          { kind: 'leafy', x: 5754, y: 4051, r: 34 },
+          { kind: 'leafy', x: 5692, y: 3928, r: 34 },
+          { kind: 'leafy', x: 5602, y: 4047, r: 34 },
+          { kind: 'leafy', x: 5639, y: 4125, r: 34 },
+          { kind: 'leafy', x: 5754, y: 4162, r: 34 },
+          { kind: 'leafy', x: 5902, y: 4100, r: 34 },
+          { kind: 'leafy', x: 5758, y: 3981, r: 34 },
+          { kind: 'leafy', x: 5676, y: 4067, r: 34 },
+          { kind: 'leafy', x: 5783, y: 4108, r: 34 },
+          { kind: 'leafy', x: 5832, y: 4030, r: 46 },
+          { kind: 'leafy', x: 6230, y: 4199, r: 54 },
+          { kind: 'leafy', x: 6313, y: 4043, r: 54 },
+          { kind: 'leafy', x: 6094, y: 4949, r: 48 },
+          { kind: 'pine',  x: 4008, y: 6280, r: 62 },
+          { kind: 'pine',  x: 4192, y: 6186, r: 84 },
+          { kind: 'pine',  x: 4008, y: 6201, r: 84 },
+          { kind: 'pine',  x: 4386, y: 6146, r: 58 },
+          { kind: 'leafy', x: 2419, y: 5560, r: 70 },
+          { kind: 'leafy', x: 2374, y: 5391, r: 74 },
+          { kind: 'leafy', x: 2543, y: 5446, r: 76 },
+          { kind: 'leafy', x: 2518, y: 5317, r: 66 },
+          { kind: 'leafy', x: 2637, y: 5217, r: 64 },
+          { kind: 'leafy', x: 2692, y: 5391, r: 34 },
+          { kind: 'leafy', x: 2866, y: 5416, r: 34 },
+          { kind: 'leafy', x: 2796, y: 5371, r: 34 },
+          { kind: 'leafy', x: 2642, y: 5262, r: 34 },
+          { kind: 'leafy', x: 2628, y: 5406, r: 34 },
+          { kind: 'leafy', x: 2667, y: 5461, r: 34 },
+          { kind: 'leafy', x: 2752, y: 5421, r: 34 },
+          { kind: 'leafy', x: 2737, y: 5292, r: 34 },
+          { kind: 'leafy', x: 2682, y: 5322, r: 34 },
+          { kind: 'leafy', x: 2623, y: 5356, r: 34 },
+          { kind: 'leafy', x: 2459, y: 5232, r: 62 },
+          { kind: 'leafy', x: 2429, y: 5441, r: 54 },
+          { kind: 'leafy', x: 2518, y: 4726, r: 72 },
+          { kind: 'leafy', x: 2667, y: 4775, r: 34 },
+          { kind: 'leafy', x: 2682, y: 4612, r: 34 },
+          { kind: 'leafy', x: 2806, y: 4716, r: 34 },
+          { kind: 'leafy', x: 2816, y: 4552, r: 34 },
+          { kind: 'leafy', x: 2995, y: 4522, r: 34 },
+          { kind: 'leafy', x: 2891, y: 4646, r: 34 },
+          { kind: 'leafy', x: 2752, y: 4681, r: 34 },
+          { kind: 'leafy', x: 2682, y: 4741, r: 66 },
+          { kind: 'leafy', x: 2786, y: 4636, r: 54 },
+          { kind: 'leafy', x: 2930, y: 4582, r: 58 },
+          { kind: 'leafy', x: 2935, y: 4467, r: 58 },
+          { kind: 'leafy', x: 2603, y: 4626, r: 60 },
+          { kind: 'leafy', x: 105,  y: 1627, r: 68 },
+          { kind: 'bush',  x: 328,  y: 1597, r: 72 },
+          { kind: 'leafy', x: 199,  y: 1592, r: 84 },
+          { kind: 'leafy', x: 90,   y: 1493, r: 68 },
+          { kind: 'pine',  x: 4182, y: 6300, r: 76 },
+          { kind: 'pine',  x: 4286, y: 6086, r: 74 },
+          { kind: 'pine',  x: 4852, y: 6424, r: 80 },
+          { kind: 'pine',  x: 4783, y: 5933, r: 76 },
+          { kind: 'leafy', x: 4768, y: 5749, r: 74 },
+          { kind: 'bush',  x: 6129, y: 4870, r: 72 },
+          { kind: 'leafy', x: 660,  y: 556,  r: 34 },
+          { kind: 'leafy', x: 793,  y: 545,  r: 34 },
+          { kind: 'leafy', x: 687,  y: 502,  r: 34 },
+          { kind: 'leafy', x: 591,  y: 502,  r: 34 },
+          { kind: 'leafy', x: 899,  y: 518,  r: 66 },
+          { kind: 'bush',  x: 745,  y: 497,  r: 58 },
+          { kind: 'bush',  x: 1123, y: 534,  r: 62 },
+          { kind: 'leafy', x: 2515, y: 2134, r: 54 }
         ]
       };
-
-      function rectToPoly(x, y, w, h, roof) {
-        return {
-          points: [
-            { x: x - w / 2, y: y - h / 2 },
-            { x: x + w / 2, y: y - h / 2 },
-            { x: x + w / 2, y: y + h / 2 },
-            { x: x - w / 2, y: y + h / 2 }
-          ],
-          roof
-        };
-      }
 
       function pointInPolygon(px, py, pts) {
         let inside = false;
@@ -2173,7 +2142,26 @@
         return { x: x1 + t * dx, y: y1 + t * dy };
       }
 
+      // Zjistí, zda se daný bod nachází na některé z cest (pro rychlejší chůzi)
+      function isOnRoad(x, y) {
+        const roadList = FIXED_MAP_BARRIERS.roads || [];
+        for (let i = 0; i < roadList.length; i++) {
+          const rd = roadList[i];
+          const pts = rd.points;
+          if (!pts || pts.length < 2) continue;
+          const halfW = (rd.width || 50) * 0.5;
+          for (let j = 0; j < pts.length - 1; j++) {
+            const cp = closestPointOnSegment(x, y, pts[j].x, pts[j].y, pts[j + 1].x, pts[j + 1].y);
+            if (dist(x, y, cp.x, cp.y) <= halfW) return true;
+          }
+        }
+        return false;
+      }
+
       function isBlocked(x, y, pad = 0) {
+        if (x < pad + 14 || x > WORLD.w - pad - 14 || y < WORLD.fence + pad + 12 || y > WORLD.h - pad - 14) {
+          return true;
+        }
         for (const h of houses) {
           if (pointInPolygon(x, y, h.points)) return true;
           if (pad > 0) {
@@ -2197,6 +2185,20 @@
           }
         }
         return false;
+      }
+
+      function findClearSteeringAngle(x, y, desiredAngle, lookDist, pad) {
+        if (!isBlocked(x + Math.cos(desiredAngle) * lookDist, y + Math.sin(desiredAngle) * lookDist, pad)) {
+          return desiredAngle;
+        }
+        const offsets = [0.45, -0.45, 0.9, -0.9, 1.35, -1.35, 1.85, -1.85, 2.35, -2.35, Math.PI];
+        for (const off of offsets) {
+          const testA = desiredAngle + off;
+          if (!isBlocked(x + Math.cos(testA) * lookDist, y + Math.sin(testA) * lookDist, pad)) {
+            return testA;
+          }
+        }
+        return desiredAngle + Math.PI;
       }
 
       function pushOutOfPolygon(ent, pts) {
@@ -2246,7 +2248,7 @@
         houses = FIXED_MAP_BARRIERS.houses;
         ponds = FIXED_MAP_BARRIERS.ponds;
 
-        for (let i = 0; i < 240; i++) {
+        for (let i = 0; i < 650; i++) {
           grassBlades.push({
             x: 30 + Math.random() * (WORLD.w - 60),
             y: WORLD.fence + 20 + Math.random() * (WORLD.h - WORLD.fence - 40),
@@ -2255,7 +2257,7 @@
         }
 
         const fColors = ['#f6f2e9', '#f3d26b', '#e79ea1', '#dbe9cf'];
-        for (let i = 0; i < 160; i++) {
+        for (let i = 0; i < 420; i++) {
           flowers.push({
             x: 35 + Math.random() * (WORLD.w - 70),
             y: WORLD.fence + 25 + Math.random() * (WORLD.h - WORLD.fence - 50),
@@ -2264,8 +2266,7 @@
           });
         }
 
-        const peopleDefs = FIXED_MAP_BARRIERS.people;
-        peopleDefs.forEach((pd) => {
+        FIXED_MAP_BARRIERS.people.forEach((pd) => {
           const spot = isBlocked(pd.x, pd.y, 18) ? freeSpot(120) : { x: pd.x, y: pd.y };
           people.push({
             name: pd.name,
@@ -2276,18 +2277,24 @@
             cooldown: 0,
             treatCooldown: 0,
             ignoreTimer: 0,
-            begCount: 0,
             mealsGiven: 0
           });
         });
 
-        const bushSpots = FIXED_MAP_BARRIERS.trees || [];
-        bushSpots.forEach((b) => {
-          bushes.push({ kind: b.kind || 'leafy', x: b.x, y: b.y, r: b.r || 34 });
+        (FIXED_MAP_BARRIERS.trees || []).forEach((b) => {
+          bushes.push({
+            kind: b.kind || 'leafy',
+            x: b.x,
+            y: b.y,
+            r: b.r || 34
+          });
         });
 
+        mouseRespawnTimers = [];
         for (let i = 0; i < 5; i++) spawnBowl();
-        for (let i = 0; i < 12; i++) spawnPrey();
+        // Počáteční pevný počet myší podle skrytých zón + náhodně rozmístění brouci
+        for (let i = 0; i < MAX_MICE; i++) spawnMouse();
+        for (let i = 0; i < MAX_BUGS; i++) spawnBug();
       }
 
       function freeSpot(margin = 100) {
@@ -2336,21 +2343,82 @@
         bowls.push({ x: spot.x, y: spot.y, r: 10 });
       }
 
-      function spawnPrey() {
-        const spot = freeSpot(80);
-        const type = Math.random() < 0.55 ? 'mouse' : 'bug';
+      function pickWeightedMouseZone() {
+        const zones = FIXED_MAP_BARRIERS.mouseZones || [];
+        if (zones.length === 0) return null;
+        let total = 0;
+        for (const z of zones) total += Math.max(1, z.weight || 1);
+        let roll = Math.random() * total;
+        for (const z of zones) {
+          roll -= Math.max(1, z.weight || 1);
+          if (roll <= 0) return z;
+        }
+        return zones[0];
+      }
+
+      function spawnMouse() {
+        const currentMice = prey.filter((p) => p.type === 'mouse').length;
+        if (currentMice >= MAX_MICE) return;
+
+        let zone = pickWeightedMouseZone();
+        let spot = null;
+        if (zone) {
+          for (let attempt = 0; attempt < 36; attempt++) {
+            const a = Math.random() * Math.PI * 2;
+            const rad = Math.sqrt(Math.random()) * zone.r;
+            const x = clamp(zone.x + Math.cos(a) * rad, 60, WORLD.w - 60);
+            const y = clamp(zone.y + Math.sin(a) * rad, WORLD.fence + 30, WORLD.h - 60);
+            if (!isBlocked(x, y, 22)) {
+              spot = { x, y };
+              break;
+            }
+          }
+        }
+        if (!spot) spot = freeSpot(120);
+
+        const initAngle = Math.random() * Math.PI * 2;
+        const roamRadius = zone ? Math.min(Math.max(180, zone.r), 520) : 320;
         prey.push({
-          type,
+          type: 'mouse',
           x: spot.x,
           y: spot.y,
-          r: type === 'mouse' ? 5.5 : 4,
-          angle: Math.random() * Math.PI * 2,
-          targetAngle: Math.random() * Math.PI * 2,
+          spawnX: spot.x,
+          spawnY: spot.y,
+          roamRadius,
+          r: 5.5,
+          angle: initAngle,
+          targetAngle: initAngle,
           changeTimer: 1 + Math.random() * 2,
           pauseTimer: 0,
           wigglePhase: Math.random() * Math.PI * 2,
           scared: 0,
-          escapeCd: 0
+          escapeCd: 0,
+          lastX: spot.x,
+          lastY: spot.y,
+          stuckTimer: 0
+        });
+      }
+
+      function spawnBug() {
+        const currentBugs = prey.filter((p) => p.type === 'bug').length;
+        if (currentBugs >= MAX_BUGS) return;
+        const spot = freeSpot(80);
+        const initAngle = Math.random() * Math.PI * 2;
+        prey.push({
+          type: 'bug',
+          x: spot.x,
+          y: spot.y,
+          r: 4,
+          angle: initAngle,
+          targetAngle: initAngle,
+          changeTimer: 1 + Math.random() * 2,
+          pauseTimer: 0,
+          wigglePhase: Math.random() * Math.PI * 2,
+          scared: 0,
+          escapeCd: 0,
+          lastX: spot.x,
+          lastY: spot.y,
+          stuckTimer: 0
         });
       }
 
@@ -2378,16 +2446,16 @@
           if (catchChance <= 0) {
             pr.escapeCd = 1.6;
             pr.scared = 1.0;
-            pr.angle = Math.atan2(pr.y - cat.y, pr.x - cat.x);
+            pr.targetAngle = findClearSteeringAngle(pr.x, pr.y, Math.atan2(pr.y - cat.y, pr.x - cat.x), 30, pr.r + 6);
             addPopup(pr.x, pr.y - 18, '🪲 Musíš sprintovat!', '#f3d26b');
             return;
           }
           if (Math.random() > catchChance) {
             pr.escapeCd = 1.3;
             pr.scared = 1.0;
-            pr.angle = Math.atan2(pr.y - cat.y, pr.x - cat.x);
+            pr.targetAngle = findClearSteeringAngle(pr.x, pr.y, Math.atan2(pr.y - cat.y, pr.x - cat.x), 30, pr.r + 6);
             cat.mood = clamp(cat.mood - 2, 0, 100);
-            addPopup(pr.x, pr.y - 18, '🪲 Unikl ti! (-2 nálada)', '#f2a29b');
+            addPopup(pr.x, pr.y - 18, '🪲 Utekl ti! (-2 nálada)', '#f2a29b');
             return;
           }
         }
@@ -2400,6 +2468,8 @@
           const hGain = cat.arch.huntBonus || 28;
           cat.hunger = clamp(cat.hunger + hGain, 0, 100);
           cat.mood = clamp(cat.mood + 14, 0, 100);
+          // Nová myš se spawne až poté, co ji kočka sní (s krátkou prodlevou)
+          mouseRespawnTimers.push(14);
           addPopup(pr.x, pr.y - 18, `🐭 +${hGain} hlad (+4 b.)`, '#b9f0cc');
         } else {
           bugCount += 1;
@@ -2424,7 +2494,8 @@
         const scareRange = isLoud ? 280 : 150;
         prey.forEach((pr) => {
           if (pr.type === 'mouse' && dist(cat.x, cat.y, pr.x, pr.y) < scareRange) {
-            pr.angle = Math.atan2(pr.y - cat.y, pr.x - cat.x);
+            const away = Math.atan2(pr.y - cat.y, pr.x - cat.x);
+            pr.targetAngle = findClearSteeringAngle(pr.x, pr.y, away, 36, pr.r + 6);
             pr.scared = 1.2;
           }
         });
@@ -2439,7 +2510,7 @@
           if (isLoud && d < 320 && p.cooldown > 0) {
             p.cooldown = Math.max(0, p.cooldown - 5);
             gotReaction = true;
-            addPopup(p.x, p.y - 26, 'Slyšel tě!', '#ffe89e');
+            addPopup(p.x, p.y - 26, 'Slyšeli tě!', '#ffe89e');
           } else if (d < 150 && p.ignoreTimer <= 0 && Math.random() < 0.35) {
             p.ignoreTimer = 14;
             cat.mood = clamp(cat.mood - 5, 0, 100);
@@ -2477,7 +2548,9 @@
         resetTouchState();
 
         buildWorld();
-        const spawn = freeSpot(180);
+        // Start přímo uprostřed návsi Dobré Vody (volné prostranství mezi cestami a domy)
+        const navsSpawn = { x: 4060, y: 3360 };
+        const spawn = isBlocked(navsSpawn.x, navsSpawn.y, 26) ? freeSpot(180) : navsSpawn;
         cat = {
           arch,
           x: spawn.x,
@@ -2491,7 +2564,8 @@
           mood: 100,
           sneaking: false,
           sprinting: false,
-          hidden: false
+          hidden: false,
+          onRoad: isOnRoad(spawn.x, spawn.y)
         };
 
         const halfW = viewW / (2 * CAM_ZOOM);
@@ -2510,30 +2584,6 @@
         syncSettingsUI();
       }
 
-      function relocateEntitiesOutOfBarriers() {
-        people.forEach((p) => {
-          if (isBlocked(p.x, p.y, 40)) {
-            const spot = freeSpot(120);
-            p.x = spot.x;
-            p.y = spot.y;
-          }
-        });
-        bushes.forEach((b) => {
-          if (isBlocked(b.x, b.y, b.r)) {
-            const spot = freeSpot(110);
-            b.x = spot.x;
-            b.y = spot.y;
-          }
-        });
-        bowls.forEach((bw) => {
-          if (isBlocked(bw.x, bw.y, 20)) {
-            const spot = freeSpot(90);
-            bw.x = spot.x;
-            bw.y = spot.y;
-          }
-        });
-      }
-
       function performAction() {
         if (mode !== 'playing' || !cat || !nearestAction) return;
         AudioFX.ensure();
@@ -2543,7 +2593,7 @@
           if (cat.arch.id === 'lovec' && cat.sprinting) {
             p.cooldown = 12;
             cat.mood = clamp(cat.mood - 6, 0, 100);
-            addPopup(p.x, p.y - 26, 'Moc rychle! Uskočil ses', '#f3d26b');
+            addPopup(p.x, p.y - 26, 'Moc rychle! Uskočil jsi.', '#f3d26b');
             return;
           }
 
@@ -2585,21 +2635,28 @@
       }
 
       function resolveCollisions(ent, isCat = false) {
-        const minY = (useOrtho && orthoLoaded) ? ent.r + 12 : WORLD.fence + ent.r + 10;
-        ent.x = clamp(ent.x, ent.r + 12, WORLD.w - ent.r - 12);
-        ent.y = clamp(ent.y, minY, WORLD.h - ent.r - 12);
+        let hit = false;
+        const nx = clamp(ent.x, ent.r + 12, WORLD.w - ent.r - 12);
+        const ny = clamp(ent.y, WORLD.fence + ent.r + 10, WORLD.h - ent.r - 12);
+        if (nx !== ent.x || ny !== ent.y) hit = true;
+        ent.x = nx;
+        ent.y = ny;
 
         for (const h of houses) {
-          pushOutOfPolygon(ent, h.points);
+          if (pushOutOfPolygon(ent, h.points)) hit = true;
         }
         for (const pd of ponds) {
-          if (pushOutOfPolygon(ent, pd.points) && isCat && waterWarnCd <= 0) {
-            waterWarnCd = 1.6;
-            cat.mood = clamp(cat.mood - 10, 0, 100);
-            addPopup(cat.x, cat.y - 22, '💦 Brr, voda! (-10 nálada)', '#9bd8ff');
-            ripples.push({ x: cat.x, y: cat.y, r: 8, life: 0.7, loud: true });
+          if (pushOutOfPolygon(ent, pd.points)) {
+            hit = true;
+            if (isCat && waterWarnCd <= 0) {
+              waterWarnCd = 1.6;
+              cat.mood = clamp(cat.mood - 10, 0, 100);
+              addPopup(cat.x, cat.y - 22, '💦 Brr, voda! (-10 nálada)', '#9bd8ff');
+              ripples.push({ x: cat.x, y: cat.y, r: 8, life: 0.7, loud: true });
+            }
           }
         }
+        return hit;
       }
 
       /* ===================== 10. UPDATE SMYČKA ===================== */
@@ -2630,8 +2687,10 @@
 
         cat.sneaking = wantsSneak && !wantsSprint;
         cat.sprinting = wantsSprint && mag > 0.08 && cat.energy > 3;
+        cat.onRoad = isOnRoad(cat.x, cat.y);
 
         let spd = cat.arch.speed;
+        if (cat.onRoad) spd *= 1.28; // po cestách se chodí o 28 % rychleji
         if (cat.sneaking) spd *= cat.arch.sneakMult;
         if (cat.sprinting) spd *= cat.arch.sprintMult;
         if (cat.mood < 40) spd *= 0.82;
@@ -2659,7 +2718,7 @@
           if (cat.energy <= 0 && exhaustedMoodCd <= 0) {
             cat.mood = clamp(cat.mood - 4, 0, 100);
             exhaustedMoodCd = 2.0;
-            addPopup(cat.x, cat.y - 30, 'Vyčerpání! -4 nálada', '#f6c177');
+            addPopup(cat.x, cat.y - 30, 'Vyčerpání! (-4 nálada)', '#f6c177');
           }
         } else {
           const moodRegenMult = cat.mood < 40 ? 0.65 : 1.0;
@@ -2687,13 +2746,28 @@
         const maxBowls = Math.max(2, Math.round(5 - timeRatio * 2.5));
         const bowlInterval = 18 + timeRatio * 24;
         if (bowlTimer > bowlInterval && bowls.length < maxBowls) { bowlTimer = 0; spawnBowl(); }
+
+        // Brouci se doplňují náhodně všude po mapě
         preyTimer += dt;
-        if (preyTimer > 7 + timeRatio * 5 && prey.length < 14) { preyTimer = 0; spawnPrey(); }
+        if (preyTimer > 7 + timeRatio * 5) {
+          preyTimer = 0;
+          spawnBug();
+        }
+
+        // Myši se spawnují jen jako náhrada za snědené myši
+        for (let i = mouseRespawnTimers.length - 1; i >= 0; i--) {
+          mouseRespawnTimers[i] -= dt;
+          if (mouseRespawnTimers[i] <= 0) {
+            mouseRespawnTimers.splice(i, 1);
+            spawnMouse();
+          }
+        }
 
         for (let i = bowls.length - 1; i >= 0; i--) {
           if (dist(cat.x, cat.y, bowls[i].x, bowls[i].y) < cat.r + bowls[i].r + 5) eatBowl(i);
         }
 
+        // Chytrá AI myší a brouků (objíždění překážek + pojistka proti zaseknutí)
         const baseDetect = cat.sneaking ? 135 * (cat.arch.sneakDetectMult ?? 0.5) : 135 * (cat.arch.detectMult ?? 1.0);
         for (let i = prey.length - 1; i >= 0; i--) {
           const pr = prey[i];
@@ -2705,34 +2779,68 @@
           if (pr.pauseTimer > 0) pr.pauseTimer = Math.max(0, pr.pauseTimer - dt);
 
           const detectRange = Math.max(18, pr.type === 'bug' ? baseDetect * 0.4 : baseDetect);
+          const lookDist = pr.type === 'mouse' ? 34 : 24;
+          const pad = pr.r + 6;
+
           if (!cat.hidden && dCat < detectRange) {
             pr.pauseTimer = 0;
-            const zigzag = pr.type === 'mouse' ? Math.sin(elapsed * 9 + i) * 0.32 : Math.sin(elapsed * 6 + i) * 0.18;
-            pr.targetAngle = Math.atan2(pr.y - cat.y, pr.x - cat.x) + zigzag;
-            pr.scared = pr.type === 'mouse' ? 0.85 : 0.45;
+            const away = Math.atan2(pr.y - cat.y, pr.x - cat.x);
+            const zigzag = pr.type === 'mouse' ? Math.sin(elapsed * 7 + i) * 0.18 : Math.sin(elapsed * 5 + i) * 0.12;
+            pr.targetAngle = findClearSteeringAngle(pr.x, pr.y, away + zigzag, lookDist, pad);
+            pr.scared = pr.type === 'mouse' ? 0.9 : 0.45;
+          } else if (pr.type === 'mouse' && pr.spawnX !== undefined && dist(pr.x, pr.y, pr.spawnX, pr.spawnY) > (pr.roamRadius || 320)) {
+            // Drží myš v okruhu od jejího spawnu
+            const backHome = Math.atan2(pr.spawnY - pr.y, pr.spawnX - pr.x);
+            pr.targetAngle = findClearSteeringAngle(pr.x, pr.y, backHome, lookDist, pad);
+            pr.changeTimer = 0.8 + Math.random() * 0.8;
           } else if (pr.changeTimer <= 0) {
-            if (pr.type === 'bug' && Math.random() < 0.38) {
+            if (pr.type === 'bug' && Math.random() < 0.35) {
               pr.pauseTimer = 0.45 + Math.random() * 0.7;
-            } else if (pr.type === 'mouse' && Math.random() < 0.25) {
+            } else if (pr.type === 'mouse' && Math.random() < 0.22) {
               pr.pauseTimer = 0.3 + Math.random() * 0.5;
             }
-            pr.targetAngle = pr.angle + (Math.random() - 0.5) * (pr.type === 'bug' ? 2.1 : 1.5);
-            pr.changeTimer = pr.type === 'bug' ? (0.8 + Math.random() * 1.4) : (1.1 + Math.random() * 2.0);
+            const nextA = pr.angle + (Math.random() - 0.5) * (pr.type === 'bug' ? 1.8 : 1.3);
+            pr.targetAngle = findClearSteeringAngle(pr.x, pr.y, nextA, lookDist, pad);
+            pr.changeTimer = pr.type === 'bug' ? (0.9 + Math.random() * 1.4) : (1.2 + Math.random() * 2.0);
+          } else if (isBlocked(pr.x + Math.cos(pr.angle) * (lookDist * 0.8), pr.y + Math.sin(pr.angle) * (lookDist * 0.8), pad)) {
+            pr.targetAngle = findClearSteeringAngle(pr.x, pr.y, pr.targetAngle ?? pr.angle, lookDist, pad);
           }
 
-          pr.angle = lerpAngle(pr.angle, pr.targetAngle ?? pr.angle, dt * (pr.scared > 0 ? 10 : 5));
+          pr.angle = lerpAngle(pr.angle, pr.targetAngle ?? pr.angle, dt * (pr.scared > 0 ? 11 : 6));
           const fleeBoost = pr.scared > 0
             ? (pr.type === 'mouse' ? 1.85 * (cat.arch.preyFleeMult ?? 1.0) : 1.35) * (1 + timeRatio * 0.65)
             : 1 + timeRatio * 0.25;
-          const prSpd = pr.pauseTimer > 0 ? 0 : (pr.type === 'mouse' ? 46 : 22) * fleeBoost;
+          const prSpd = pr.pauseTimer > 0 ? 0 : (pr.type === 'mouse' ? 48 : 22) * fleeBoost;
           if (prSpd > 0) {
             pr.x += Math.cos(pr.angle) * prSpd * dt;
             pr.y += Math.sin(pr.angle) * prSpd * dt;
             pr.wigglePhase += dt * (pr.scared > 0 ? 16 : 9);
           }
-          resolveCollisions(pr);
-          if (pr.x <= pr.r + 16 || pr.x >= WORLD.w - pr.r - 16 || pr.y <= pr.r + 16 || pr.y >= WORLD.h - pr.r - 16) {
-            pr.targetAngle = pr.angle + Math.PI * 0.75;
+          const hitWall = resolveCollisions(pr);
+          if (hitWall) {
+            pr.targetAngle = findClearSteeringAngle(pr.x, pr.y, pr.angle + Math.PI * 0.65, lookDist + 8, pad);
+            pr.changeTimer = 0.6 + Math.random() * 0.6;
+          }
+
+          // Pojistka proti zaseknutí: pokud se myš za 0.45 s skoro nepohnula, vybere jasný volný směr
+          if (pr.pauseTimer <= 0) {
+            pr.stuckTimer += dt;
+            if (pr.stuckTimer >= 0.45) {
+              const moved = dist(pr.x, pr.y, pr.lastX, pr.lastY);
+              pr.lastX = pr.x;
+              pr.lastY = pr.y;
+              pr.stuckTimer = 0;
+              if (moved < 6) {
+                const escaped = findClearSteeringAngle(pr.x, pr.y, Math.random() * Math.PI * 2, 48, pad);
+                pr.angle = escaped;
+                pr.targetAngle = escaped;
+                pr.changeTimer = 1.1;
+              }
+            }
+          } else {
+            pr.lastX = pr.x;
+            pr.lastY = pr.y;
+            pr.stuckTimer = 0;
           }
         }
 
@@ -2787,15 +2895,16 @@
         statPets.textContent = String(petCount);
         statScore.textContent = String(score);
 
-        let st = (useOrtho && orthoLoaded) ? 'Dobrá Voda u Pacova' : 'Na dvorku';
+        let st = 'Na návsi';
         if (cat.mood < 20) st = 'Špatná nálada! Hledej pohlazení';
         else if (cat.hidden) st = 'V úkrytu';
-        else if (cat.sprinting) st = 'Sprintuje';
+        else if (cat.sprinting) st = cat.onRoad ? 'Sprintuje po cestě' : 'Sprintuje';
         else if (cat.sneaking) st = 'Plíží se';
         else if (nearestAction) st = nearestAction.label;
+        else if (cat.onRoad) st = 'Na cestě (+rychlost)';
         hudStatusText.textContent = `${cat.arch.name} • ${st} • 🔥 ${diffMult.toFixed(1)}×`;
 
-        if (cat.hunger <= 0) endGame('Kočičce došlo jídlo a dostala hlad.');
+        if (cat.hunger <= 0) endGame('Kočičce došlo jídlo a dostala velký hlad.');
         else if (cat.mood <= 0) endGame('Kočičce klesla nálada na nulu a šla se schovat domů.');
       }
 
@@ -2832,7 +2941,6 @@
         ctx.closePath();
       }
 
-      // Pomocná funkce pro plynulé vykreslení lomené čáry cesty (zaoblené zatáčky)
       function traceSmoothRoad(pts, ox = 0, oy = 0, sx = 1, sy = 1) {
         if (!pts || pts.length < 2) return;
         ctx.beginPath();
@@ -2912,96 +3020,65 @@
         ctx.scale(CAM_ZOOM, CAM_ZOOM);
         ctx.translate(-cam.x, -cam.y);
 
-        const showOrtho = useOrtho && orthoLoaded;
-        if (showOrtho) {
-          ctx.drawImage(orthoImg, 0, 0, WORLD.w, WORLD.h);
-        } else {
-          ctx.fillStyle = '#7da166';
-          ctx.fillRect(0, 0, WORLD.w, WORLD.h);
+        ctx.fillStyle = '#7da166';
+        ctx.fillRect(0, 0, WORLD.w, WORLD.h);
 
-          ctx.fillStyle = 'rgba(164, 200, 126, 0.28)';
-          ctx.beginPath(); ctx.arc(700, 740, 420, 0, Math.PI * 2); ctx.fill();
-          // Cesty Dobré Vody — 2 průchody pro plynulé napojení křižovatek a odboček
-          const roadList = FIXED_MAP_BARRIERS.roads || [];
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          // 1. průchod: všechny krajnice (spojí se do jednoho celku)
-          ctx.strokeStyle = '#c8b493';
-          roadList.forEach((rd) => {
-            traceSmoothRoad(rd.points);
-            ctx.lineWidth = rd.width + 10;
-            ctx.stroke();
-          });
-          // 2. průchod: všechny vnitřky cest (čisté křižovatky bez překrytých čar)
-          ctx.strokeStyle = '#e0d1b4';
-          roadList.forEach((rd) => {
-            traceSmoothRoad(rd.points);
-            ctx.lineWidth = rd.width;
-            ctx.stroke();
-          });
+        ctx.fillStyle = 'rgba(164, 200, 126, 0.28)';
+        ctx.beginPath(); ctx.arc(700, 740, 420, 0, Math.PI * 2); ctx.fill();
 
-          ctx.fillStyle = '#8b6546';
-          ctx.fillRect(0, 0, WORLD.w, WORLD.fence);
-          ctx.fillStyle = '#a47b57';
-          for (let x = 8; x < WORLD.w; x += 38) ctx.fillRect(x, 6, 26, WORLD.fence - 10);
+        // Cesty Dobré Vody — jednotná plná barva bez okrajové linie (na kříženích stejná barva)
+        const roadList = FIXED_MAP_BARRIERS.roads || [];
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#e0d1b4';
+        roadList.forEach((rd) => {
+          traceSmoothRoad(rd.points);
+          ctx.lineWidth = rd.width;
+          ctx.stroke();
+        });
 
-          ctx.strokeStyle = 'rgba(65, 92, 48, 0.35)';
-          ctx.lineWidth = 2;
-          grassBlades.forEach((g) => {
-            ctx.beginPath();
-            ctx.moveTo(g.x, g.y); ctx.lineTo(g.x - 2, g.y - g.h);
-            ctx.moveTo(g.x + 4, g.y); ctx.lineTo(g.x + 6, g.y - g.h + 1);
-            ctx.stroke();
-          });
-          flowers.forEach((f) => {
-            ctx.fillStyle = f.c;
-            ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
-          });
+        ctx.fillStyle = '#8b6546';
+        ctx.fillRect(0, 0, WORLD.w, WORLD.fence);
+        ctx.fillStyle = '#a47b57';
+        for (let x = 8; x < WORLD.w; x += 38) ctx.fillRect(x, 6, 26, WORLD.fence - 10);
 
-          ponds.forEach((pd) => {
-            drawPolygonPath(pd.points);
-            ctx.fillStyle = '#4e91b8';
-            ctx.fill();
-            ctx.strokeStyle = '#366f91';
-            ctx.lineWidth = 4;
-            ctx.stroke();
-          });
+        ctx.strokeStyle = 'rgba(65, 92, 48, 0.35)';
+        ctx.lineWidth = 2;
+        grassBlades.forEach((g) => {
+          ctx.beginPath();
+          ctx.moveTo(g.x, g.y); ctx.lineTo(g.x - 2, g.y - g.h);
+          ctx.moveTo(g.x + 4, g.y); ctx.lineTo(g.x + 6, g.y - g.h + 1);
+          ctx.stroke();
+        });
+        flowers.forEach((f) => {
+          ctx.fillStyle = f.c;
+          ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+        });
 
-          houses.forEach((h) => {
-            ctx.save();
-            ctx.translate(8, 10);
-            drawPolygonPath(h.points);
-            ctx.fillStyle = 'rgba(22, 30, 18, 0.26)';
-            ctx.fill();
-            ctx.restore();
+        ponds.forEach((pd) => {
+          drawPolygonPath(pd.points);
+          ctx.fillStyle = '#4e91b8';
+          ctx.fill();
+          ctx.strokeStyle = '#366f91';
+          ctx.lineWidth = 4;
+          ctx.stroke();
+        });
 
-            drawPolygonPath(h.points);
-            ctx.fillStyle = h.roof || '#8b4e3e';
-            ctx.fill();
-            ctx.strokeStyle = 'rgba(35, 22, 16, 0.55)';
-            ctx.lineWidth = 2.5;
-            ctx.stroke();
-          });
-        }
+        houses.forEach((h) => {
+          ctx.save();
+          ctx.translate(8, 10);
+          drawPolygonPath(h.points);
+          ctx.fillStyle = 'rgba(22, 30, 18, 0.26)';
+          ctx.fill();
+          ctx.restore();
 
-        if (showBarriers) {
-          houses.forEach((h) => {
-            drawPolygonPath(h.points);
-            ctx.fillStyle = 'rgba(220, 70, 50, 0.28)';
-            ctx.fill();
-            ctx.strokeStyle = 'rgba(220, 70, 50, 0.88)';
-            ctx.lineWidth = 2.2;
-            ctx.stroke();
-          });
-          ponds.forEach((pd) => {
-            drawPolygonPath(pd.points);
-            ctx.fillStyle = 'rgba(40, 150, 230, 0.34)';
-            ctx.fill();
-            ctx.strokeStyle = 'rgba(40, 150, 230, 0.92)';
-            ctx.lineWidth = 2.2;
-            ctx.stroke();
-          });
-        }
+          drawPolygonPath(h.points);
+          ctx.fillStyle = h.roof || '#8b4e3e';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(35, 22, 16, 0.55)';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        });
 
         people.forEach((p) => {
           ctx.fillStyle = 'rgba(20,30,16,0.3)';
@@ -3086,8 +3163,9 @@
         if (cat) drawCat(cat);
 
         bushes.forEach((b) => {
+          const catUnder = cat && dist(cat.x, cat.y, b.x, b.y) < b.r + 16;
           ctx.save();
-          if (showOrtho) ctx.globalAlpha = 0.72;
+          if (catUnder) ctx.globalAlpha = 0.36;
           ctx.fillStyle = 'rgba(20, 32, 16, 0.25)';
           ctx.beginPath(); ctx.arc(b.x + 6, b.y + 8, b.r, 0, Math.PI * 2); ctx.fill();
           if (b.kind === 'pine') {
@@ -3112,6 +3190,20 @@
           }
           ctx.restore();
         });
+
+        // Pokud je kočka schovaná pod stromem/keřem, vykreslí se jemně přes korunu s kruhovým obrysem
+        if (cat && cat.hidden) {
+          ctx.save();
+          ctx.globalAlpha = 0.88;
+          drawCat(cat);
+          ctx.strokeStyle = 'rgba(255, 250, 220, 0.82)';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.arc(cat.x, cat.y, 14, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
 
         particles.forEach((pt) => {
           ctx.save();
@@ -3138,70 +3230,85 @@
         ctx.restore();
 
         if (mode === 'playing' && cat) {
-          const mw = 108;
-          const mh = Math.round(mw * (WORLD.h / WORLD.w));
+          const mw = 136;
+          const mh = 108;
           const mx = viewW - mw - 12;
           const my = viewH < 700 ? 132 : 140;
-          const sx = mw / WORLD.w;
-          const sy = mh / WORLD.h;
+
+          // Zobrazí jen výřez kolem kočky (cca 5× větší oblast než hlavní kamera)
+          const camViewW = viewW / CAM_ZOOM;
+          const camViewH = viewH / CAM_ZOOM;
+          const miniWorldW = Math.min(WORLD.w, Math.max(900, camViewW * 5));
+          const miniWorldH = Math.min(WORLD.h, Math.max(720, miniWorldW * (mh / mw)));
+          const miniX = clamp(cat.x - miniWorldW * 0.5, 0, Math.max(0, WORLD.w - miniWorldW));
+          const miniY = clamp(cat.y - miniWorldH * 0.5, 0, Math.max(0, WORLD.h - miniWorldH));
+          const sx = mw / miniWorldW;
+          const sy = mh / miniWorldH;
+          const toMx = (wx) => mx + (wx - miniX) * sx;
+          const toMy = (wy) => my + (wy - miniY) * sy;
 
           ctx.save();
           ctx.beginPath();
           if (ctx.roundRect) ctx.roundRect(mx, my, mw, mh, 10); else ctx.rect(mx, my, mw, mh);
           ctx.clip();
 
-          if (showOrtho) {
-            ctx.drawImage(orthoImg, mx, my, mw, mh);
-          } else {
-            ctx.fillStyle = 'rgba(34, 46, 32, 0.72)';
-            ctx.fillRect(mx, my, mw, mh);
-            const roadList = FIXED_MAP_BARRIERS.roads || [];
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
-            ctx.strokeStyle = 'rgba(182, 163, 130, 0.65)';
-            roadList.forEach((rd) => {
-              traceSmoothRoad(rd.points, mx, my, sx, sy);
-              ctx.lineWidth = Math.max(2.1, (rd.width + 6) * sx);
-              ctx.stroke();
+          ctx.fillStyle = 'rgba(34, 46, 32, 0.82)';
+          ctx.fillRect(mx, my, mw, mh);
+
+          // Cesty na minimapě — plná barva bez okrajů (stejná barva i na kříženích)
+          const roadList = FIXED_MAP_BARRIERS.roads || [];
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = '#e0d1b4';
+          roadList.forEach((rd) => {
+            traceSmoothRoad(rd.points, mx - miniX * sx, my - miniY * sy, sx, sy);
+            ctx.lineWidth = Math.max(1.8, rd.width * sx);
+            ctx.stroke();
+          });
+
+          ponds.forEach((pd) => {
+            ctx.beginPath();
+            pd.points.forEach((pt, idx) => {
+              if (idx === 0) ctx.moveTo(toMx(pt.x), toMy(pt.y));
+              else ctx.lineTo(toMx(pt.x), toMy(pt.y));
             });
-            ctx.strokeStyle = 'rgba(224, 209, 180, 0.9)';
-            roadList.forEach((rd) => {
-              traceSmoothRoad(rd.points, mx, my, sx, sy);
-              ctx.lineWidth = Math.max(1.3, rd.width * sx);
-              ctx.stroke();
+            ctx.closePath();
+            ctx.fillStyle = '#4e91b8';
+            ctx.fill();
+          });
+          houses.forEach((h) => {
+            ctx.beginPath();
+            h.points.forEach((pt, idx) => {
+              if (idx === 0) ctx.moveTo(toMx(pt.x), toMy(pt.y));
+              else ctx.lineTo(toMx(pt.x), toMy(pt.y));
             });
-            ponds.forEach((pd) => {
-              ctx.beginPath();
-              pd.points.forEach((pt, idx) => {
-                if (idx === 0) ctx.moveTo(mx + pt.x * sx, my + pt.y * sy);
-                else ctx.lineTo(mx + pt.x * sx, my + pt.y * sy);
-              });
-              ctx.closePath();
-              ctx.fillStyle = '#4e91b8';
-              ctx.fill();
-            });
-            houses.forEach((h) => {
-              ctx.beginPath();
-              h.points.forEach((pt, idx) => {
-                if (idx === 0) ctx.moveTo(mx + pt.x * sx, my + pt.y * sy);
-                else ctx.lineTo(mx + pt.x * sx, my + pt.y * sy);
-              });
-              ctx.closePath();
-              ctx.fillStyle = '#a46453';
-              ctx.fill();
-            });
-          }
+            ctx.closePath();
+            ctx.fillStyle = '#a46453';
+            ctx.fill();
+          });
 
           people.forEach((p) => {
+            const px = toMx(p.x);
+            const py = toMy(p.y);
+            if (px < mx - 6 || px > mx + mw + 6 || py < my - 6 || py > my + mh + 6) return;
             ctx.fillStyle = p.cooldown <= 0 ? '#f3d26b' : '#b8b8b8';
-            ctx.beginPath(); ctx.arc(mx + p.x * sx, my + p.y * sy, 2.5, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(px, py, 2.8, 0, Math.PI * 2); ctx.fill();
           });
           bowls.forEach((b) => {
+            const bx = toMx(b.x);
+            const by = toMy(b.y);
+            if (bx < mx - 6 || bx > mx + mw + 6 || by < my - 6 || by > my + mh + 6) return;
             ctx.fillStyle = '#5ec2ff';
-            ctx.beginPath(); ctx.arc(mx + b.x * sx, my + b.y * sy, 2.1, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(bx, by, 2.4, 0, Math.PI * 2); ctx.fill();
           });
+
+          // Obrys aktuálního výhledu kamery na minimapě
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(toMx(cam.x), toMy(cam.y), camViewW * sx, camViewH * sy);
+
           ctx.fillStyle = '#ff6b4a';
-          ctx.beginPath(); ctx.arc(mx + cat.x * sx, my + cat.y * sy, 3.4, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(toMx(cat.x), toMy(cat.y), 3.6, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
 
           ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';

@@ -1,0 +1,3140 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Kočičí svět — MVP</title>
+  <style>
+    /* ===================== ZÁKLADNÍ RESET A TÉMA ===================== */
+    :root {
+      --bg-grass: #7da166;
+      --hud-bg: rgba(247, 243, 234, 0.8);
+      --hud-border: rgba(255, 255, 255, 0.72);
+      --hud-text: #2a3325;
+      --hud-muted: #586550;
+      --accent: #e07b42;
+      --accent-dark: #b95e2b;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #4e6343;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--hud-text);
+      overscroll-behavior: none;
+      touch-action: none;
+    }
+
+    #gameCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ===================== HORNÍ 3ŘÁDKOVÝ KOMPAKTNÍ HUD ===================== */
+    #hud {
+      position: fixed;
+      top: calc(8px + var(--safe-top));
+      left: calc(10px + var(--safe-left));
+      right: calc(10px + var(--safe-right));
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .hud-row {
+      background: var(--hud-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--hud-border);
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(24, 34, 20, 0.18);
+      pointer-events: auto;
+    }
+
+    .hud-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      gap: 8px;
+    }
+
+    .hud-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .hud-cat-badge {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(42, 51, 37, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+    }
+
+    .hud-cat-badge svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hud-title-text {
+      min-width: 0;
+      line-height: 1.15;
+    }
+
+    .hud-game-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--hud-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-sub-status {
+      font-size: 11px;
+      color: var(--hud-muted);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(42, 51, 37, 0.14);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--hud-text);
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    .hud-bars {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      padding: 7px 10px;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .stat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--hud-text);
+      gap: 2px;
+    }
+
+    .stat-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stat-val {
+      font-variant-numeric: tabular-nums;
+      color: var(--hud-muted);
+      font-size: 10.5px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(42, 51, 37, 0.14);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 99px;
+      transition: width 0.12s linear;
+    }
+
+    #barHunger { background: #d9644a; }
+    #barEnergy { background: #e6b43c; }
+    #barMood   { background: #4ea08c; }
+
+    .hud-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      gap: 6px;
+    }
+
+    .pill-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill-sep {
+      width: 1px;
+      height: 14px;
+      background: rgba(42, 51, 37, 0.18);
+    }
+
+    /* ===================== DOTYKOVÉ OVLÁDÁNÍ ===================== */
+    #touchControls {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    #joystickZone {
+      position: fixed;
+      bottom: calc(20px + var(--safe-bottom));
+      left: calc(18px + var(--safe-left));
+      width: 132px;
+      height: 132px;
+      pointer-events: auto;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #joystickBase {
+      width: 122px;
+      height: 122px;
+      border-radius: 50%;
+      background: rgba(242, 240, 232, 0.28);
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.14), 0 6px 18px rgba(20, 30, 16, 0.22);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #joystickKnob {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: rgba(250, 248, 242, 0.92);
+      border: 2px solid rgba(72, 92, 62, 0.28);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+      transform: translate(0px, 0px);
+      pointer-events: none;
+    }
+
+    #actionCluster {
+      position: fixed;
+      bottom: calc(18px + var(--safe-bottom));
+      right: calc(16px + var(--safe-right));
+      width: 210px;
+      height: 170px;
+      pointer-events: none;
+    }
+
+    body.swap-controls #joystickZone {
+      left: auto;
+      right: calc(18px + var(--safe-right));
+    }
+
+    body.swap-controls #actionCluster {
+      right: auto;
+      left: calc(16px + var(--safe-left));
+    }
+
+    .touch-btn {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.8);
+      background: rgba(248, 245, 236, 0.86);
+      color: var(--hud-text);
+      box-shadow: 0 5px 14px rgba(22, 32, 18, 0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: auto;
+      touch-action: none;
+      cursor: pointer;
+      padding: 4px;
+      line-height: 1.05;
+      transition: transform 0.08s ease, background 0.1s ease;
+    }
+
+    .touch-btn .tb-icon {
+      font-size: 20px;
+      line-height: 1;
+      margin-bottom: 2px;
+      pointer-events: none;
+    }
+
+    .touch-btn .tb-label {
+      font-size: 11px;
+      font-weight: 800;
+      pointer-events: none;
+    }
+
+    .touch-btn .tb-sub {
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--hud-muted);
+      pointer-events: none;
+    }
+
+    .touch-btn.is-active {
+      transform: scale(0.92);
+      background: #ffe9b8;
+      border-color: #e09f3e;
+    }
+
+    #btnMeow {
+      width: 82px;
+      height: 82px;
+      right: 4px;
+      bottom: 4px;
+      background: rgba(255, 244, 224, 0.92);
+      border-color: rgba(232, 165, 92, 0.9);
+    }
+
+    #btnMeow .tb-icon { font-size: 26px; }
+    #btnMeow .tb-label { font-size: 12px; }
+
+    #btnAction {
+      width: 68px;
+      height: 68px;
+      right: 10px;
+      bottom: 96px;
+    }
+
+    #btnAction.can-act {
+      background: #d8f3df;
+      border-color: #4aa36c;
+      box-shadow: 0 0 0 4px rgba(74, 163, 108, 0.25), 0 6px 16px rgba(22, 32, 18, 0.24);
+    }
+
+    #btnSneak {
+      width: 64px;
+      height: 64px;
+      right: 88px;
+      bottom: 78px;
+    }
+
+    #btnSprint {
+      width: 64px;
+      height: 64px;
+      right: 98px;
+      bottom: 6px;
+    }
+
+    body.swap-controls #btnMeow { right: auto; left: 4px; }
+    body.swap-controls #btnAction { right: auto; left: 10px; }
+    body.swap-controls #btnSneak { right: auto; left: 88px; }
+    body.swap-controls #btnSprint { right: auto; left: 98px; }
+
+    #desktopHint {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      background: rgba(34, 46, 30, 0.68);
+      color: #f6f2e9;
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 600;
+      pointer-events: none;
+      white-space: nowrap;
+      backdrop-filter: blur(6px);
+    }
+
+    /* ===================== MODÁLNÍ OBRAZOVKY (MENU / PAUZA / KONEC / ŽEBŘÍČEK) ===================== */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(29, 40, 26, 0.56);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(14px + var(--safe-top)) 14px calc(14px + var(--safe-bottom));
+      overflow-y: auto;
+      touch-action: pan-y;
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 680px;
+      max-height: calc(100dvh - 28px - var(--safe-top) - var(--safe-bottom));
+      overflow-y: auto;
+      background: #f6f2e8;
+      border: 2px solid #fff;
+      border-radius: 24px;
+      padding: 18px 16px 20px;
+      box-shadow: 0 20px 48px rgba(15, 24, 12, 0.34);
+      touch-action: pan-y;
+    }
+
+    .panel-compact {
+      max-width: 410px;
+      text-align: center;
+    }
+
+    .menu-header {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .menu-header h1 {
+      margin: 0 0 4px;
+      font-size: 24px;
+      font-weight: 900;
+      color: #293624;
+      letter-spacing: -0.02em;
+    }
+
+    .menu-header p {
+      margin: 0;
+      font-size: 13px;
+      color: #5b6952;
+      line-height: 1.4;
+    }
+
+    .best-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      background: #e9e2d2;
+      color: #3f4b38;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .ortho-status {
+      font-size: 11px;
+      font-weight: 700;
+      color: #4f6348;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .cat-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .cat-card {
+      background: #ffffff;
+      border: 2px solid #e4ddd0;
+      border-radius: 18px;
+      padding: 11px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.14s, transform 0.1s, box-shadow 0.14s;
+      text-align: left;
+    }
+
+    .cat-card:hover {
+      border-color: #c7bba4;
+    }
+
+    .cat-card.selected {
+      border-color: var(--accent);
+      background: #fffaf3;
+      box-shadow: 0 0 0 3px rgba(224, 123, 66, 0.2);
+    }
+
+    .cat-card-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cat-avatar {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      background: #f3eee4;
+      border: 1px solid #e3dac8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    .cat-avatar svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .cat-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cat-name {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #273222;
+      margin-bottom: 2px;
+    }
+
+    .cat-desc {
+      font-size: 11.5px;
+      color: #616e58;
+      line-height: 1.25;
+    }
+
+    .meow-preview-btn {
+      flex-shrink: 0;
+      border: 1px solid #dfd6c5;
+      background: #f7f3ea;
+      color: #3a4633;
+      border-radius: 99px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .meow-preview-btn:active {
+      transform: scale(0.94);
+      background: #ffe9c8;
+    }
+
+    .mini-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mini-stat-row {
+      display: grid;
+      grid-template-columns: 56px 1fr 30px;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #515e49;
+    }
+
+    .mini-track {
+      height: 6px;
+      background: #ebe5d9;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .mini-fill {
+      height: 100%;
+      border-radius: 99px;
+    }
+
+    .mini-pct {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: #394433;
+    }
+
+    .settings-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .chip-toggle {
+      border: 1px solid #d7cebc;
+      background: #ebe5d7;
+      color: #374330;
+      padding: 7px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip-toggle.on {
+      background: #dfeee0;
+      border-color: #70a378;
+      color: #214a29;
+    }
+
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #ea8b52 0%, #d46a31 100%);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+      padding: 13px 18px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--accent-dark), 0 10px 20px rgba(185, 94, 43, 0.28);
+      transition: transform 0.08s ease;
+    }
+
+    .primary-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 3px 0 var(--accent-dark), 0 6px 14px rgba(185, 94, 43, 0.24);
+    }
+
+    .secondary-btn {
+      width: 100%;
+      border: 1.5px solid #d5ccb9;
+      border-radius: 14px;
+      background: #fff;
+      color: #33402d;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 10px 14px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .secondary-btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .pause-toggles {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .go-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .go-box {
+      background: #fff;
+      border: 1px solid #e3dac8;
+      border-radius: 14px;
+      padding: 8px 6px;
+    }
+
+    .go-box strong {
+      display: block;
+      font-size: 18px;
+      color: #293624;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .go-box span {
+      font-size: 10.5px;
+      color: #63705a;
+      font-weight: 700;
+    }
+
+    /* ===================== ŽEBŘÍČEK ===================== */
+    .save-score-box {
+      background: #fff;
+      border: 1px solid #e3dac8;
+      border-radius: 16px;
+      padding: 10px;
+      margin: 10px 0 6px;
+      text-align: left;
+    }
+
+    .save-score-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .nick-input {
+      flex: 1;
+      min-width: 0;
+      border: 1.5px solid #d5ccb9;
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #2a3325;
+      background: #faf7f0;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .save-score-btn {
+      flex-shrink: 0;
+      border: none;
+      border-radius: 12px;
+      background: #4f8c5c;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+
+    .save-score-btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .save-score-status {
+      margin-top: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #54644b;
+      min-height: 15px;
+    }
+
+    .lb-tabs {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin: 10px 0 8px;
+    }
+
+    .lb-source {
+      font-size: 11px;
+      font-weight: 700;
+      color: #5b6952;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .lb-table-wrap {
+      background: #fff;
+      border: 1px solid #e3dac8;
+      border-radius: 16px;
+      overflow-x: auto;
+      margin-bottom: 10px;
+    }
+
+    .lb-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: left;
+    }
+
+    .lb-table th {
+      background: #efe9dc;
+      color: #46533e;
+      font-weight: 800;
+      padding: 8px 8px;
+      white-space: nowrap;
+    }
+
+    .lb-table td {
+      padding: 7px 8px;
+      border-top: 1px solid #f0ebe0;
+      color: #2b3526;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .lb-empty {
+      padding: 16px;
+      text-align: center;
+      font-size: 12.5px;
+      color: #6a7661;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Horní 3řádkový průsvitný HUD -->
+  <div id="hud" class="hidden" aria-live="polite">
+    <div class="hud-row hud-header">
+      <div class="hud-title-wrap">
+        <div id="hudCatBadge" class="hud-cat-badge"></div>
+        <div class="hud-title-text">
+          <div class="hud-game-name">Kočičí svět — Dobrá Voda u Pacova</div>
+          <div id="hudStatusText" class="hud-sub-status">Na návsi</div>
+        </div>
+      </div>
+      <div class="hud-actions">
+        <button id="btnPause" class="icon-btn" type="button" title="Pauza" aria-label="Pauza">⏸</button>
+        <button id="btnQuickRestart" class="icon-btn" type="button" title="Restart" aria-label="Restart">↻</button>
+      </div>
+    </div>
+
+    <div class="hud-row hud-bars">
+      <div class="stat-item">
+        <div class="stat-top">
+          <span class="stat-label">🍗 Hlad</span>
+          <span id="valHunger" class="stat-val">100%</span>
+        </div>
+        <div class="bar-track"><div id="barHunger" class="bar-fill"></div></div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-top">
+          <span class="stat-label">⚡ Energie</span>
+          <span id="valEnergy" class="stat-val">100%</span>
+        </div>
+        <div class="bar-track"><div id="barEnergy" class="bar-fill"></div></div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-top">
+          <span class="stat-label">💛 Nálada</span>
+          <span id="valMood" class="stat-val">100%</span>
+        </div>
+        <div class="bar-track"><div id="barMood" class="bar-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="hud-row hud-pill">
+      <div class="pill-item">⏱ <span id="statTime">0:00</span></div>
+      <div class="pill-sep"></div>
+      <div class="pill-item">🐭 <span id="statMice">0</span> · 🪲 <span id="statBugs">0</span></div>
+      <div class="pill-sep"></div>
+      <div class="pill-item">👋 <span id="statPets">0</span> · ⭐ <span id="statScore">0</span></div>
+    </div>
+  </div>
+
+  <!-- Mobilní dotykové ovládání -->
+  <div id="touchControls" class="hidden">
+    <div id="joystickZone">
+      <div id="joystickBase">
+        <div id="joystickKnob"></div>
+      </div>
+    </div>
+
+    <div id="actionCluster">
+      <button id="btnSneak" class="touch-btn" type="button" aria-label="Plížení (držet)">
+        <span class="tb-icon">🐾</span>
+        <span class="tb-label">Plížení</span>
+        <span class="tb-sub">(držet)</span>
+      </button>
+
+      <button id="btnAction" class="touch-btn" type="button" aria-label="Akce">
+        <span class="tb-icon">✋</span>
+        <span class="tb-label">Akce</span>
+      </button>
+
+      <button id="btnSprint" class="touch-btn" type="button" aria-label="Sprint (držet)">
+        <span class="tb-icon">⚡</span>
+        <span class="tb-label">Sprint</span>
+        <span class="tb-sub">(držet)</span>
+      </button>
+
+      <button id="btnMeow" class="touch-btn" type="button" aria-label="Mňouk">
+        <span class="tb-icon">🐱</span>
+        <span class="tb-label">Mňouk</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="desktopHint" class="hidden">
+    WASD/Šipky: pohyb · Shift: sprint · C/Mezerník: plížení · E: akce · Q: mňouk
+  </div>
+
+  <!-- Skrytý input pro nahrání vlastního ortofoto obrázku -->
+  <input id="orthoFileInput" type="file" accept="image/*" class="hidden" />
+
+  <!-- Úvodní obrazovka -->
+  <div id="menuOverlay" class="overlay">
+    <div class="panel">
+      <div class="menu-header">
+        <h1>🐾 Kočičí svět — Dobrá Voda u Pacova</h1>
+        <p>Vyber si kočku a proběhni se po reálné ortofoto mapě obce z ČÚZK.</p>
+        <div class="best-badge">🏆 Nejlepší čas: <span id="bestTimeLabel">0:00</span></div>
+      </div>
+
+      <div id="orthoStatus" class="ortho-status">🛰️ Načítám ortofoto Dobrá Voda u Pacova (ČÚZK WMS)…</div>
+
+      <div id="catGrid" class="cat-grid"></div>
+
+      <div class="settings-row">
+        <button id="menuMapBtn" class="chip-toggle on" type="button">🗺️ Mapa: Ortofoto Dobrá Voda</button>
+        <button id="menuUploadBtn" class="chip-toggle" type="button">📁 Vlastní ortofoto</button>
+        <button id="menuKatastrBtn" class="chip-toggle" type="button">📐 Katastr: skrytý</button>
+        <button id="menuBarriersBtn" class="chip-toggle" type="button">🚧 Bariéry: skryté</button>
+        <button id="menuSoundBtn" class="chip-toggle on" type="button">🔊 Zvuk: zapnut</button>
+        <button id="menuTouchBtn" class="chip-toggle" type="button">🎮 Dotykové prvky: auto</button>
+        <button id="menuSwapBtn" class="chip-toggle" type="button">↔️ Rozložení: L pohyb / P akce</button>
+      </div>
+
+      <button id="startBtn" class="primary-btn" type="button">Začít hrát</button>
+      <button id="menuLeaderboardBtn" class="secondary-btn" type="button">🏆 Žebříček a historie her</button>
+    </div>
+  </div>
+
+  <!-- Žebříček a historie -->
+  <div id="leaderboardOverlay" class="overlay hidden">
+    <div class="panel">
+      <div class="menu-header" style="margin-bottom:6px;">
+        <h2 style="margin:0 0 4px; font-size:22px;">🏆 Žebříček</h2>
+        <div id="lbSourceLabel" class="lb-source">Načítám výsledky…</div>
+      </div>
+
+      <div class="lb-tabs">
+        <button id="lbTabTop" class="chip-toggle on" type="button">⭐ TOP 20</button>
+        <button id="lbTabRecent" class="chip-toggle" type="button">🕒 Poslední hry</button>
+        <button id="lbRefreshBtn" class="chip-toggle" type="button">↻ Obnovit</button>
+      </div>
+
+      <div class="lb-table-wrap">
+        <table class="lb-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Hráč</th>
+              <th>Kočka</th>
+              <th>Body</th>
+              <th>Čas</th>
+              <th>🐭/🪲</th>
+              <th>Datum</th>
+            </tr>
+          </thead>
+          <tbody id="lbTableBody"></tbody>
+        </table>
+      </div>
+
+      <button id="lbCloseBtn" class="secondary-btn" type="button">Zavřít</button>
+    </div>
+  </div>
+
+  <!-- Pauza -->
+  <div id="pauseOverlay" class="overlay hidden">
+    <div class="panel panel-compact">
+      <h2 style="margin:0 0 6px; font-size:22px;">⏸ Pauza</h2>
+      <p style="margin:0; font-size:13px; color:#5b6952;">Oddechni si nebo přepni podklad mapy.</p>
+      <div class="pause-toggles">
+        <button id="pauseMapBtn" class="chip-toggle on" type="button">🗺️ Mapa: Ortofoto Dobrá Voda</button>
+        <button id="pauseUploadBtn" class="chip-toggle" type="button">📁 Nahrát vlastní ortofoto</button>
+        <button id="pauseKatastrBtn" class="chip-toggle" type="button">📐 Katastr: skrytý</button>
+        <button id="pauseBarriersBtn" class="chip-toggle" type="button">🚧 Bariéry: skryté</button>
+        <button id="pauseSoundBtn" class="chip-toggle on" type="button">🔊 Zvuk: zapnut</button>
+        <button id="pauseTouchBtn" class="chip-toggle" type="button">🎮 Dotykové prvky</button>
+        <button id="pauseSwapBtn" class="chip-toggle" type="button">↔️ Prohodit ovládání (L/P)</button>
+      </div>
+      <button id="resumeBtn" class="primary-btn" type="button">Pokračovat</button>
+      <button id="pauseRestartBtn" class="secondary-btn" type="button">Hrát znovu</button>
+      <button id="pauseMenuBtn" class="secondary-btn" type="button">Změnit kočku</button>
+    </div>
+  </div>
+
+  <!-- Konec hry -->
+  <div id="gameOverOverlay" class="overlay hidden">
+    <div class="panel panel-compact">
+      <h2 style="margin:0 0 4px; font-size:23px;">😿 Výprava skončila</h2>
+      <p id="goReason" style="margin:0; font-size:13px; color:#5b6952;">Došly síly.</p>
+      <div class="go-stats">
+        <div class="go-box"><strong id="goTime">0:00</strong><span>Čas</span></div>
+        <div class="go-box"><strong id="goScore">0</strong><span>Body (🐭/🪲)</span></div>
+        <div class="go-box"><strong id="goPets">0</strong><span>Pohlazení</span></div>
+      </div>
+
+      <div class="save-score-box">
+        <div class="save-score-row">
+          <input id="nickInput" class="nick-input" type="text" maxlength="18" placeholder="Tvoje přezdívka" aria-label="Přezdívka" />
+          <button id="saveScoreBtn" class="save-score-btn" type="button">Uložit skóre</button>
+        </div>
+        <div id="saveScoreStatus" class="save-score-status"></div>
+      </div>
+
+      <button id="goRestartBtn" class="primary-btn" type="button" style="margin-top:8px;">Zkusit znovu</button>
+      <button id="goLeaderboardBtn" class="secondary-btn" type="button">🏆 Zobrazit žebříček</button>
+      <button id="goMenuBtn" class="secondary-btn" type="button">Vybrat jinou kočku</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ===================== 1. POMOCNÉ FUNKCE & ORTOFOTO ČÚZK ===================== */
+      const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+      const dist = (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1);
+      const formatTime = (sec) => {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${m}:${r < 10 ? '0' : ''}${r}`;
+      };
+      const formatShortDate = (iso) => {
+        if (!iso) return '—';
+        try {
+          const d = new Date(iso);
+          return d.toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric' });
+        } catch (_) {
+          return '—';
+        }
+      };
+
+      // Střed obce Dobrá Voda u Pacova (49.4045° N, 15.0278° E), výřez ~434 × 311 m
+      const ORTHO_BOUNDS = { west: 15.0248, south: 49.4031, east: 15.0308, north: 49.4059 };
+      const ORTHO_BBOX = `${ORTHO_BOUNDS.west},${ORTHO_BOUNDS.south},${ORTHO_BOUNDS.east},${ORTHO_BOUNDS.north}`;
+      const CUZK_ORTHO_URL =
+        'https://ags.cuzk.gov.cz/arcgis1/services/ORTOFOTO/MapServer/WMSServer' +
+        '?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=0&STYLES=' +
+        '&SRS=EPSG:4326&BBOX=' + ORTHO_BBOX +
+        '&WIDTH=1400&HEIGHT=1000&FORMAT=image/jpeg';
+
+      // Katastrální mapa ČÚZK (WMS) pro stejný výřez — sjednocení obrysů budov a vodních ploch
+      const CUZK_KATASTR_URL =
+        'https://services.cuzk.gov.cz/wms/local-km-wms.wms' +
+        '?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=RST_KN_I,budovy,hranice_parcel&STYLES=' +
+        '&SRS=EPSG:4326&BBOX=' + ORTHO_BBOX +
+        '&WIDTH=1400&HEIGHT=1000&FORMAT=image/png&TRANSPARENT=TRUE';
+
+      let useOrtho = true;
+      let showKatastr = false;
+      let showBarriers = false;
+      let orthoLoaded = false;
+      let orthoFailed = false;
+      let katastrLoaded = false;
+      let orthoLabel = 'Dobrá Voda u Pacova (ČÚZK WMS)';
+      const orthoImg = new Image();
+      const katastrImg = new Image();
+      katastrImg.onload = () => { katastrLoaded = true; };
+      katastrImg.onerror = () => { katastrLoaded = false; };
+      katastrImg.src = CUZK_KATASTR_URL;
+
+      const orthoStatusEl = document.getElementById('orthoStatus');
+      let osmState = 'loading'; // 'loading' | 'loaded' | 'fallback'
+      let osmHouses = [];
+      let osmPonds = [];
+
+      function updateOrthoStatusText() {
+        if (!orthoStatusEl) return;
+        const osmSuffix = osmState === 'loaded'
+          ? ` · OSM: ${osmHouses.length} domů, ${osmPonds.length} vod`
+          : osmState === 'loading'
+            ? ' · Načítám bariéry OSM…'
+            : ' · Záložní bariéry';
+        if (!useOrtho) {
+          orthoStatusEl.textContent = '🎨 Aktivní je kreslená zkušební mapa' + osmSuffix;
+        } else if (orthoLoaded) {
+          orthoStatusEl.textContent = `🛰️ Ortofoto: ${orthoLabel}${osmSuffix}`;
+        } else if (orthoFailed) {
+          orthoStatusEl.textContent = '⚠️ Živé ortofoto ČÚZK nedostupné (offline/CORS).' + osmSuffix;
+        } else {
+          orthoStatusEl.textContent = '🛰️ Načítám ortofoto Dobrá Voda u Pacova…' + osmSuffix;
+        }
+      }
+
+      orthoImg.onload = () => {
+        orthoLoaded = true;
+        orthoFailed = false;
+        updateOrthoStatusText();
+      };
+      orthoImg.onerror = () => {
+        orthoLoaded = false;
+        orthoFailed = true;
+        updateOrthoStatusText();
+      };
+      orthoImg.src = CUZK_ORTHO_URL;
+
+      function latLonToWorld(lat, lon) {
+        const x = ((lon - ORTHO_BOUNDS.west) / (ORTHO_BOUNDS.east - ORTHO_BOUNDS.west)) * WORLD.w;
+        const y = ((ORTHO_BOUNDS.north - lat) / (ORTHO_BOUNDS.north - ORTHO_BOUNDS.south)) * WORLD.h;
+        return { x, y };
+      }
+
+      async function fetchOsmBarriers() {
+        const { south, west, north, east } = ORTHO_BOUNDS;
+        const query =
+          `[out:json][timeout:15];` +
+          `(` +
+          `way["building"](${south},${west},${north},${east});` +
+          `way["natural"="water"](${south},${west},${north},${east});` +
+          `way["water"](${south},${west},${north},${east});` +
+          `);out geom;`;
+        const endpoints = [
+          'https://overpass-api.de/api/interpreter',
+          'https://overpass.kumi.systems/api/interpreter'
+        ];
+        try {
+          let data = null;
+          for (const url of endpoints) {
+            try {
+              const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+                body: 'data=' + encodeURIComponent(query)
+              });
+              if (res.ok) {
+                data = await res.json();
+                break;
+              }
+            } catch (_) {}
+          }
+          if (!data) throw new Error('Overpass API nedostupné');
+          const newHouses = [];
+          const newPonds = [];
+          const roofs = ['#9a5443', '#7c5d49', '#8b4e3e', '#6f5547', '#a25c47'];
+
+          (data.elements || []).forEach((el, idx) => {
+            if (!el.geometry || el.geometry.length < 3) return;
+            const pts = el.geometry.map((g) => latLonToWorld(g.lat, g.lon));
+            if (pts.length > 3 && dist(pts[0].x, pts[0].y, pts[pts.length - 1].x, pts[pts.length - 1].y) < 1) {
+              pts.pop();
+            }
+            const tags = el.tags || {};
+            if (tags.natural === 'water' || tags.water) {
+              newPonds.push({ points: pts });
+            } else if (tags.building) {
+              newHouses.push({ points: pts, roof: roofs[idx % roofs.length] });
+            }
+          });
+
+          if (newHouses.length > 0 || newPonds.length > 0) {
+            osmHouses = newHouses;
+            osmPonds = newPonds;
+            houses = osmHouses;
+            ponds = osmPonds;
+            osmState = 'loaded';
+            relocateEntitiesOutOfBarriers();
+          } else {
+            osmState = 'fallback';
+          }
+        } catch (err) {
+          osmState = 'fallback';
+        }
+        updateOrthoStatusText();
+      }
+
+      const STORAGE_KEY = 'kocici_svet_mvp_best_v2';
+      const NICK_KEY = 'kocici_svet_nick_v1';
+      const LOCAL_SCORES_KEY = 'kocici_svet_local_scores_v1';
+
+      let bestTime = 0;
+      try {
+        bestTime = parseFloat(localStorage.getItem(STORAGE_KEY) || '0') || 0;
+      } catch (e) {
+        bestTime = 0;
+      }
+
+      function saveBestTime(t) {
+        if (t > bestTime) {
+          bestTime = t;
+          try {
+            localStorage.setItem(STORAGE_KEY, String(Math.floor(bestTime)));
+          } catch (e) {}
+        }
+      }
+
+      function loadLocalScores() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(LOCAL_SCORES_KEY) || '[]');
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveLocalScore(entry) {
+        const list = loadLocalScores();
+        list.unshift(entry);
+        try {
+          localStorage.setItem(LOCAL_SCORES_KEY, JSON.stringify(list.slice(0, 50)));
+        } catch (_) {}
+      }
+
+      /* ===================== 2. ARCHETYPY KOČEK + JEDNOTNÁ SVG IKONA ===================== */
+      const CATS = [
+        {
+          id: 'mazak',
+          name: 'Pouliční mazák',
+          desc: 'Odolný tulák. Z misek vytěží víc, od lidí dostane hlavně pohlazení a občas malý pamlsek.',
+          speedPct: 78,
+          staminaPct: 88,
+          huntPct: 72,
+          speed: 225,
+          sprintMult: 1.52,
+          sneakMult: 0.56,
+          hungerRate: 1.4,
+          energyDrain: 16,
+          energyRegen: 17,
+          moodRate: 1.65,
+          petMoodBonus: 20,
+          treatChance: 0.35,
+          maxConsecutiveMeals: 1,
+          treatCooldownSec: 52,
+          personCooldownSec: 16,
+          bowlBonus: 38,
+          huntBonus: 28,
+          bugCatchWalk: 0.72,
+          bugCatchSprint: 1.0,
+          detectMult: 1.0,
+          sneakDetectMult: 0.48,
+          preyFleeMult: 1.0,
+          meowText: 'Mrr-ňau!',
+          colors: {
+            body: '#c8733a',
+            dark: '#7d3f1a',
+            earInner: '#d99a7e',
+            muzzle: '#e6c3a4',
+            eye: '#4b6e35',
+            nose: '#753f34',
+            tail: '#7d3f1a',
+            paw: '#e6c3a4'
+          }
+        },
+        {
+          id: 'gaucak',
+          name: 'Gaučový mazlíček',
+          desc: 'Král lidí: od jedné osoby dostane jídlo až 2× po sobě. Lov myší je pro něj skoro nemožný.',
+          speedPct: 68,
+          staminaPct: 55,
+          huntPct: 22,
+          speed: 205,
+          sprintMult: 1.42,
+          sneakMult: 0.55,
+          hungerRate: 1.95,
+          energyDrain: 24,
+          energyRegen: 15,
+          moodRate: 2.35,
+          petMoodBonus: 28,
+          treatChance: 0.92,
+          maxConsecutiveMeals: 2,
+          treatCooldownSec: 26,
+          personCooldownSec: 9,
+          bowlBonus: 30,
+          huntBonus: 14,
+          bugCatchWalk: 0,
+          bugCatchSprint: 0.45,
+          detectMult: 1.65,
+          sneakDetectMult: 0.95,
+          preyFleeMult: 1.45,
+          meowText: 'Mňauu~',
+          colors: {
+            body: '#b8b2a6',
+            dark: '#6e6a63',
+            earInner: '#e0aeb0',
+            muzzle: '#f1ede4',
+            eye: '#5a8f49',
+            nose: '#c97b84',
+            tail: '#6e6a63',
+            paw: '#f1ede4'
+          }
+        },
+        {
+          id: 'lovec',
+          name: 'Plachý lovec',
+          desc: 'Při plížení skoro neviditelný s obřím bonusem z lovu. Lidé mu ale moc nedůvěřují.',
+          speedPct: 86,
+          staminaPct: 78,
+          huntPct: 95,
+          speed: 242,
+          sprintMult: 1.56,
+          sneakMult: 0.62,
+          hungerRate: 1.9,
+          energyDrain: 18,
+          energyRegen: 18,
+          moodRate: 1.75,
+          petMoodBonus: 16,
+          treatChance: 0.1,
+          maxConsecutiveMeals: 0,
+          treatCooldownSec: 65,
+          personCooldownSec: 22,
+          bowlBonus: 28,
+          huntBonus: 42,
+          bugCatchWalk: 1.0,
+          bugCatchSprint: 1.0,
+          detectMult: 0.85,
+          sneakDetectMult: 0.18,
+          preyFleeMult: 0.9,
+          meowText: 'Mň?',
+          colors: {
+            body: '#3a3f47',
+            dark: '#1f2329',
+            earInner: '#c88d92',
+            muzzle: '#d6d9df',
+            eye: '#d6b43a',
+            nose: '#9c6268',
+            tail: '#1f2329',
+            paw: '#d6d9df'
+          }
+        },
+        {
+          id: 'siamka',
+          name: 'Umňkoukaný hladovec',
+          desc: 'Rychlá a věčně hladová. Hlasitým mňaukem přivolá lidi, ale vyplaší všechny myši v okolí.',
+          speedPct: 95,
+          staminaPct: 25,
+          huntPct: 65,
+          speed: 260,
+          sprintMult: 1.62,
+          sneakMult: 0.58,
+          hungerRate: 2.95,
+          energyDrain: 34,
+          energyRegen: 12,
+          moodRate: 2.65,
+          petMoodBonus: 24,
+          treatChance: 0.62,
+          maxConsecutiveMeals: 1,
+          treatCooldownSec: 38,
+          personCooldownSec: 13,
+          bowlBonus: 30,
+          huntBonus: 26,
+          bugCatchWalk: 0.4,
+          bugCatchSprint: 0.88,
+          detectMult: 1.05,
+          sneakDetectMult: 0.55,
+          preyFleeMult: 1.05,
+          meowText: 'Mňáááuu!!',
+          colors: {
+            body: '#F5EAD6',
+            dark: '#4A3222',
+            earInner: '#B89180',
+            muzzle: '#4A3222',
+            eye: '#3B82F6',
+            nose: '#2B1B12',
+            tail: '#4A3222',
+            paw: '#4A3222'
+          }
+        }
+      ];
+
+      function getCatById(id) {
+        return CATS.find((c) => c.id === id) || CATS[0];
+      }
+
+      function getCatSvgMarkup(catDef) {
+        const c = catDef.colors;
+        return `
+          <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M46 44 C56 42, 59 31, 52 24" fill="none" stroke="${c.tail}" stroke-width="6" stroke-linecap="round"/>
+            <ellipse cx="32" cy="44" rx="16" ry="12" fill="${c.body}" stroke="rgba(25,20,16,0.22)" stroke-width="1.5"/>
+            <ellipse cx="23" cy="54" rx="5" ry="3.4" fill="${c.paw}" stroke="rgba(25,20,16,0.18)" stroke-width="1"/>
+            <ellipse cx="41" cy="54" rx="5" ry="3.4" fill="${c.paw}" stroke="rgba(25,20,16,0.18)" stroke-width="1"/>
+            <path d="M16 25 L14 9 L28 19 Z" fill="${c.dark}" stroke="rgba(25,20,16,0.22)" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M48 25 L50 9 L36 19 Z" fill="${c.dark}" stroke="rgba(25,20,16,0.22)" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M18 22 L17 13 L25 19 Z" fill="${c.earInner}"/>
+            <path d="M46 22 L47 13 L39 19 Z" fill="${c.earInner}"/>
+            <ellipse cx="32" cy="28" rx="16.5" ry="13.5" fill="${c.body}" stroke="rgba(25,20,16,0.22)" stroke-width="1.5"/>
+            <ellipse cx="32" cy="31.5" rx="9" ry="6.6" fill="${c.muzzle}"/>
+            <circle cx="25.2" cy="26.5" r="3.1" fill="${c.eye}"/>
+            <circle cx="38.8" cy="26.5" r="3.1" fill="${c.eye}"/>
+            <circle cx="25.9" cy="25.6" r="1.1" fill="#ffffff"/>
+            <circle cx="39.5" cy="25.6" r="1.1" fill="#ffffff"/>
+            <path d="M29.4 30.2 L34.6 30.2 L32 33.4 Z" fill="${c.nose}"/>
+            <path d="M28 34.4 Q32 37.2 36 34.4" fill="none" stroke="rgba(30,22,18,0.45)" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M19 30.5 L11 29.2 M19 33 L11 34.5 M45 30.5 L53 29.2 M45 33 L53 34.5" stroke="rgba(35,28,24,0.42)" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+        `;
+      }
+
+      /* ===================== 3. ZVUKY (WEB AUDIO API) ===================== */
+      const AudioFX = {
+        ctx: null,
+        ensure() {
+          if (!soundOn) return null;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            this.ctx = new AC();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        },
+        playMeow(catId) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+
+          let startF = 440, peakF = 760, endF = 360, dur = 0.36, type = 'triangle', q = 3.2;
+          if (catId === 'mazak') {
+            startF = 290; peakF = 470; endF = 230; dur = 0.38; type = 'sawtooth'; q = 2.2;
+          } else if (catId === 'gaucak') {
+            startF = 430; peakF = 650; endF = 390; dur = 0.42; type = 'triangle'; q = 2.8;
+          } else if (catId === 'lovec') {
+            startF = 560; peakF = 880; endF = 790; dur = 0.22; type = 'sine'; q = 3.5;
+          } else if (catId === 'siamka') {
+            startF = 520; peakF = 980; endF = 410; dur = 0.52; type = 'sawtooth'; q = 4.6;
+          }
+
+          osc.type = type;
+          osc2.type = 'sine';
+          osc.frequency.setValueAtTime(startF, now);
+          osc.frequency.exponentialRampToValueAtTime(peakF, now + dur * 0.32);
+          osc.frequency.exponentialRampToValueAtTime(endF, now + dur);
+
+          osc2.frequency.setValueAtTime(startF * 1.98, now);
+          osc2.frequency.exponentialRampToValueAtTime(peakF * 1.95, now + dur * 0.32);
+          osc2.frequency.exponentialRampToValueAtTime(endF * 1.9, now + dur);
+
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(peakF * 1.2, now);
+          filter.frequency.exponentialRampToValueAtTime(endF * 1.4, now + dur);
+          filter.Q.setValueAtTime(q, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(catId === 'siamka' ? 0.16 : 0.12, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+          const g2 = ctx.createGain();
+          g2.gain.setValueAtTime(0.035, now);
+
+          osc.connect(filter);
+          osc2.connect(g2);
+          g2.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(now);
+          osc2.start(now);
+          osc.stop(now + dur + 0.03);
+          osc2.stop(now + dur + 0.03);
+        },
+        crunch() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(90, now + 0.09);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        },
+        purr() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const lfo = ctx.createOscillator();
+          const lfoGain = ctx.createGain();
+          const gain = ctx.createGain();
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(58, now);
+          lfo.frequency.setValueAtTime(24, now);
+          lfoGain.gain.setValueAtTime(0.05, now);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+
+          lfo.connect(lfoGain);
+          lfoGain.connect(gain.gain);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          lfo.start(now);
+          osc.start(now);
+          lfo.stop(now + 0.92);
+          osc.stop(now + 0.92);
+        },
+        catchSound() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(860, now + 0.12);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        }
+      };
+
+      /* ===================== 4. DOM ELEMENTY ===================== */
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const hud = document.getElementById('hud');
+      const hudCatBadge = document.getElementById('hudCatBadge');
+      const hudStatusText = document.getElementById('hudStatusText');
+      const barHunger = document.getElementById('barHunger');
+      const barEnergy = document.getElementById('barEnergy');
+      const barMood = document.getElementById('barMood');
+      const valHunger = document.getElementById('valHunger');
+      const valEnergy = document.getElementById('valEnergy');
+      const valMood = document.getElementById('valMood');
+      const statTime = document.getElementById('statTime');
+      const statMice = document.getElementById('statMice');
+      const statBugs = document.getElementById('statBugs');
+      const statPets = document.getElementById('statPets');
+      const statScore = document.getElementById('statScore');
+      const touchControls = document.getElementById('touchControls');
+      const desktopHint = document.getElementById('desktopHint');
+      const joystickZone = document.getElementById('joystickZone');
+      const joystickKnob = document.getElementById('joystickKnob');
+      const btnSneak = document.getElementById('btnSneak');
+      const btnSprint = document.getElementById('btnSprint');
+      const btnAction = document.getElementById('btnAction');
+      const btnMeow = document.getElementById('btnMeow');
+
+      const menuOverlay = document.getElementById('menuOverlay');
+      const pauseOverlay = document.getElementById('pauseOverlay');
+      const gameOverOverlay = document.getElementById('gameOverOverlay');
+      const leaderboardOverlay = document.getElementById('leaderboardOverlay');
+      const catGrid = document.getElementById('catGrid');
+      const bestTimeLabel = document.getElementById('bestTimeLabel');
+
+      const menuMapBtn = document.getElementById('menuMapBtn');
+      const pauseMapBtn = document.getElementById('pauseMapBtn');
+      const menuUploadBtn = document.getElementById('menuUploadBtn');
+      const pauseUploadBtn = document.getElementById('pauseUploadBtn');
+      const menuKatastrBtn = document.getElementById('menuKatastrBtn');
+      const pauseKatastrBtn = document.getElementById('pauseKatastrBtn');
+      const menuBarriersBtn = document.getElementById('menuBarriersBtn');
+      const pauseBarriersBtn = document.getElementById('pauseBarriersBtn');
+      const orthoFileInput = document.getElementById('orthoFileInput');
+
+      const menuSoundBtn = document.getElementById('menuSoundBtn');
+      const menuTouchBtn = document.getElementById('menuTouchBtn');
+      const menuSwapBtn = document.getElementById('menuSwapBtn');
+      const pauseSoundBtn = document.getElementById('pauseSoundBtn');
+      const pauseTouchBtn = document.getElementById('pauseTouchBtn');
+      const pauseSwapBtn = document.getElementById('pauseSwapBtn');
+
+      const nickInput = document.getElementById('nickInput');
+      const saveScoreBtn = document.getElementById('saveScoreBtn');
+      const saveScoreStatus = document.getElementById('saveScoreStatus');
+      const lbSourceLabel = document.getElementById('lbSourceLabel');
+      const lbTabTop = document.getElementById('lbTabTop');
+      const lbTabRecent = document.getElementById('lbTabRecent');
+      const lbRefreshBtn = document.getElementById('lbRefreshBtn');
+      const lbTableBody = document.getElementById('lbTableBody');
+
+      try {
+        nickInput.value = localStorage.getItem(NICK_KEY) || '';
+      } catch (_) {}
+
+      /* ===================== 5. STAV HRY ===================== */
+      const WORLD = { w: 2800, h: 2000, fence: 48 };
+      const CAM_ZOOM = 1.48;
+      let viewW = window.innerWidth;
+      let viewH = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      let selectedCatId = 'gaucak';
+      let mode = 'menu';
+      let swapControls = false;
+      let soundOn = true;
+      const isTouchCapable =
+        (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+        'ontouchstart' in window ||
+        navigator.maxTouchPoints > 0;
+      let touchEnabled = isTouchCapable;
+
+      let cat = null;
+      let cam = { x: 0, y: 0 };
+      let grassBlades = [];
+      let flowers = [];
+      let stones = [];
+      let houses = [];
+      let ponds = [];
+      let benches = [];
+      let bushes = [];
+      let bowls = [];
+      let prey = [];
+      let people = [];
+      let particles = [];
+      let ripples = [];
+      let popups = [];
+
+      let elapsed = 0;
+      let mouseCount = 0;
+      let bugCount = 0;
+      let score = 0;
+      let petCount = 0;
+      let bowlTimer = 0;
+      let preyTimer = 0;
+      let exhaustedMoodCd = 0;
+      let waterWarnCd = 0;
+      let meowSpamCount = 0;
+      let meowSpamTimer = 0;
+      let nearestAction = null;
+      let lastFrameTime = 0;
+      let lastRunEntry = null;
+      let scoreSavedForRun = false;
+      let lbTab = 'top';
+      let lbData = { top: [], recent: [], online: false };
+
+      /* ===================== 6. VSTUPY ===================== */
+      const keys = new Set();
+      let joyActive = false;
+      let joyPointerId = null;
+      let joyVec = { x: 0, y: 0 };
+      let touchSprintHeld = false;
+      let touchSneakHeld = false;
+
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+        const k = e.key.toLowerCase();
+        if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) {
+          e.preventDefault();
+        }
+        keys.add(k);
+
+        if (mode === 'playing') {
+          if (k === 'e') performAction();
+          if (k === 'q') triggerMeow();
+          if (k === 'escape' || k === 'p') setPaused(true);
+        } else if (mode === 'paused' && (k === 'escape' || k === 'p')) {
+          setPaused(false);
+        }
+      });
+
+      window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
+      window.addEventListener('blur', () => {
+        keys.clear();
+        resetTouchState();
+      });
+
+      function resetTouchState() {
+        joyActive = false;
+        joyPointerId = null;
+        joyVec.x = 0;
+        joyVec.y = 0;
+        joystickKnob.style.transform = 'translate(0px, 0px)';
+        touchSprintHeld = false;
+        touchSneakHeld = false;
+        btnSprint.classList.remove('is-active');
+        btnSneak.classList.remove('is-active');
+      }
+
+      const MAX_JOY_RADIUS = 40;
+      function updateJoystick(clientX, clientY) {
+        const rect = joystickZone.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = clientX - cx;
+        const dy = clientY - cy;
+        const d = Math.hypot(dx, dy);
+        const clamped = Math.min(d, MAX_JOY_RADIUS);
+        const angle = Math.atan2(dy, dx);
+        const nx = d > 0.001 ? Math.cos(angle) * clamped : 0;
+        const ny = d > 0.001 ? Math.sin(angle) * clamped : 0;
+        joystickKnob.style.transform = `translate(${nx}px, ${ny}px)`;
+        const mag = clamped / MAX_JOY_RADIUS;
+        if (mag < 0.14) {
+          joyVec.x = 0;
+          joyVec.y = 0;
+        } else {
+          joyVec.x = Math.cos(angle) * mag;
+          joyVec.y = Math.sin(angle) * mag;
+        }
+      }
+
+      joystickZone.addEventListener('pointerdown', (e) => {
+        if (mode !== 'playing') return;
+        e.preventDefault();
+        joyActive = true;
+        joyPointerId = e.pointerId;
+        if (joystickZone.setPointerCapture) {
+          try { joystickZone.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        updateJoystick(e.clientX, e.clientY);
+      });
+      joystickZone.addEventListener('pointermove', (e) => {
+        if (!joyActive || e.pointerId !== joyPointerId) return;
+        e.preventDefault();
+        updateJoystick(e.clientX, e.clientY);
+      });
+      function endJoystick(e) {
+        if (!joyActive || e.pointerId !== joyPointerId) return;
+        joyActive = false;
+        joyPointerId = null;
+        joyVec.x = 0;
+        joyVec.y = 0;
+        joystickKnob.style.transform = 'translate(0px, 0px)';
+      }
+      joystickZone.addEventListener('pointerup', endJoystick);
+      joystickZone.addEventListener('pointercancel', endJoystick);
+
+      function bindHoldButton(btn, onChange) {
+        let activeId = null;
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          activeId = e.pointerId;
+          if (btn.setPointerCapture) {
+            try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+          }
+          btn.classList.add('is-active');
+          onChange(true);
+        });
+        const release = (e) => {
+          if (activeId !== null && e.pointerId !== activeId) return;
+          activeId = null;
+          btn.classList.remove('is-active');
+          onChange(false);
+        };
+        btn.addEventListener('pointerup', release);
+        btn.addEventListener('pointercancel', release);
+        btn.addEventListener('lostpointercapture', release);
+      }
+
+      bindHoldButton(btnSprint, (held) => { touchSprintHeld = held; });
+      bindHoldButton(btnSneak, (held) => { touchSneakHeld = held; });
+
+      btnAction.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        btnAction.classList.add('is-active');
+        performAction();
+      });
+      btnAction.addEventListener('pointerup', () => btnAction.classList.remove('is-active'));
+      btnAction.addEventListener('pointercancel', () => btnAction.classList.remove('is-active'));
+
+      btnMeow.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        btnMeow.classList.add('is-active');
+        triggerMeow();
+      });
+      btnMeow.addEventListener('pointerup', () => btnMeow.classList.remove('is-active'));
+      btnMeow.addEventListener('pointercancel', () => btnMeow.classList.remove('is-active'));
+
+      /* ===================== 7. ŽEBŘÍČEK (API + LOKÁLNÍ ZÁLOHA) ===================== */
+      function renderLeaderboard() {
+        const list = lbTab === 'top' ? lbData.top : lbData.recent;
+        lbTabTop.classList.toggle('on', lbTab === 'top');
+        lbTabRecent.classList.toggle('on', lbTab === 'recent');
+        lbTableBody.innerHTML = '';
+
+        if (!list || list.length === 0) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 7;
+          td.className = 'lb-empty';
+          td.textContent = 'Zatím tu nejsou žádné uložené hry.';
+          tr.appendChild(td);
+          lbTableBody.appendChild(tr);
+          return;
+        }
+
+        list.forEach((row, idx) => {
+          const tr = document.createElement('tr');
+          const catDef = getCatById(row.catId);
+          const cells = [
+            String(idx + 1),
+            String(row.name || 'Kočičí tulák'),
+            catDef.name,
+            String(row.score ?? 0),
+            formatTime(row.timeSec ?? 0),
+            `${row.mice ?? 0}/${row.bugs ?? 0}`,
+            formatShortDate(row.createdAt)
+          ];
+          cells.forEach((text, cIdx) => {
+            const td = document.createElement('td');
+            td.textContent = text;
+            if (cIdx === 1 || cIdx === 3) td.style.fontWeight = '800';
+            tr.appendChild(td);
+          });
+          lbTableBody.appendChild(tr);
+        });
+      }
+
+      async function loadLeaderboard() {
+        lbSourceLabel.textContent = 'Načítám sdílený žebříček…';
+        try {
+          const res = await fetch('/api/scores', { cache: 'no-store' });
+          if (!res.ok) throw new Error('API nedostupné');
+          const data = await res.json();
+          lbData = {
+            top: Array.isArray(data.top) ? data.top : [],
+            recent: Array.isArray(data.recent) ? data.recent : [],
+            online: true
+          };
+          lbSourceLabel.textContent = `🌐 Sdílený žebříček (celkem uloženo her: ${data.total ?? lbData.recent.length})`;
+        } catch (_) {
+          const local = loadLocalScores();
+          const top = [...local]
+            .sort((a, b) => (b.score - a.score) || (b.timeSec - a.timeSec))
+            .slice(0, 20);
+          lbData = { top, recent: local.slice(0, 20), online: false };
+          lbSourceLabel.textContent = '💾 Lokální náhled (po nasazení na Vercel se automaticky přepne na sdílený)';
+        }
+        renderLeaderboard();
+      }
+
+      function openLeaderboard() {
+        leaderboardOverlay.classList.remove('hidden');
+        loadLeaderboard();
+      }
+
+      async function submitCurrentScore() {
+        if (!lastRunEntry || scoreSavedForRun) return;
+        const cleanNick = nickInput.value.replace(/[<>&"'`]/g, '').trim().slice(0, 18) || 'Kočičí tulák';
+        nickInput.value = cleanNick;
+        try { localStorage.setItem(NICK_KEY, cleanNick); } catch (_) {}
+
+        const payload = { ...lastRunEntry, name: cleanNick, createdAt: new Date().toISOString() };
+        saveScoreBtn.disabled = true;
+        saveScoreStatus.textContent = 'Ukládám…';
+
+        try {
+          const res = await fetch('/api/scores', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('API nedostupné');
+          saveLocalScore(payload);
+          scoreSavedForRun = true;
+          saveScoreStatus.textContent = '✅ Uloženo do sdíleného žebříčku!';
+        } catch (_) {
+          saveLocalScore(payload);
+          scoreSavedForRun = true;
+          saveScoreStatus.textContent = '💾 Uloženo lokálně (server /api/scores zatím neodpovídá).';
+        }
+      }
+
+      /* ===================== 8. UI & MENU ===================== */
+      function renderCatCards() {
+        catGrid.innerHTML = '';
+        CATS.forEach((c) => {
+          const card = document.createElement('div');
+          card.className = 'cat-card' + (c.id === selectedCatId ? ' selected' : '');
+          card.setAttribute('role', 'button');
+          card.setAttribute('tabindex', '0');
+
+          card.innerHTML = `
+            <div class="cat-card-top">
+              <div class="cat-avatar">${getCatSvgMarkup(c)}</div>
+              <div class="cat-info">
+                <div class="cat-name">${c.name}</div>
+                <div class="cat-desc">${c.desc}</div>
+              </div>
+              <button class="meow-preview-btn" type="button" title="Ukázka mňouknutí">🔊 Mňauk</button>
+            </div>
+            <div class="mini-stats">
+              <div class="mini-stat-row">
+                <span>Rychlost</span>
+                <div class="mini-track"><div class="mini-fill" style="width:${c.speedPct}%; background:#5b9a68;"></div></div>
+                <span class="mini-pct">${c.speedPct}%</span>
+              </div>
+              <div class="mini-stat-row">
+                <span>Výdrž</span>
+                <div class="mini-track"><div class="mini-fill" style="width:${c.staminaPct}%; background:#e6b43c;"></div></div>
+                <span class="mini-pct">${c.staminaPct}%</span>
+              </div>
+              <div class="mini-stat-row">
+                <span>Lov</span>
+                <div class="mini-track"><div class="mini-fill" style="width:${c.huntPct}%; background:#d9644a;"></div></div>
+                <span class="mini-pct">${c.huntPct}%</span>
+              </div>
+            </div>
+          `;
+
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('.meow-preview-btn')) return;
+            selectedCatId = c.id;
+            renderCatCards();
+          });
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              selectedCatId = c.id;
+              renderCatCards();
+            }
+          });
+          card.querySelector('.meow-preview-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            AudioFX.ensure();
+            AudioFX.playMeow(c.id);
+          });
+
+          catGrid.appendChild(card);
+        });
+      }
+
+      function syncSettingsUI() {
+        const mLabel = useOrtho ? '🗺️ Mapa: Ortofoto Dobrá Voda' : '🎨 Mapa: Kreslená';
+        menuMapBtn.textContent = mLabel;
+        pauseMapBtn.textContent = mLabel;
+        menuMapBtn.classList.toggle('on', useOrtho);
+        pauseMapBtn.classList.toggle('on', useOrtho);
+
+        const bLabel = showBarriers ? '🚧 Bariéry: zobrazeny' : '🚧 Bariéry: skryté';
+        menuBarriersBtn.textContent = bLabel;
+        pauseBarriersBtn.textContent = bLabel;
+        menuBarriersBtn.classList.toggle('on', showBarriers);
+        pauseBarriersBtn.classList.toggle('on', showBarriers);
+
+        const kLabel = showKatastr ? '📐 Katastr: zobrazen' : '📐 Katastr: skrytý';
+        menuKatastrBtn.textContent = kLabel;
+        pauseKatastrBtn.textContent = kLabel;
+        menuKatastrBtn.classList.toggle('on', showKatastr);
+        pauseKatastrBtn.classList.toggle('on', showKatastr);
+
+        const swLabel = swapControls ? '↔️ Rozložení: P pohyb / L akce' : '↔️ Rozložení: L pohyb / P akce';
+        menuSwapBtn.textContent = swLabel;
+        pauseSwapBtn.textContent = swLabel;
+        menuSwapBtn.classList.toggle('on', swapControls);
+        pauseSwapBtn.classList.toggle('on', swapControls);
+
+        document.body.classList.toggle('swap-controls', swapControls);
+        bestTimeLabel.textContent = formatTime(bestTime);
+        updateOrthoStatusText();
+
+        if (mode === 'playing') {
+          touchControls.classList.toggle('hidden', !touchEnabled);
+          desktopHint.classList.toggle('hidden', touchEnabled || isTouchCapable);
+        } else {
+          touchControls.classList.add('hidden');
+          desktopHint.classList.add('hidden');
+        }
+      }
+
+      menuMapBtn.addEventListener('click', () => { useOrtho = !useOrtho; syncSettingsUI(); });
+      pauseMapBtn.addEventListener('click', () => { useOrtho = !useOrtho; syncSettingsUI(); });
+      menuKatastrBtn.addEventListener('click', () => { showKatastr = !showKatastr; syncSettingsUI(); });
+      pauseKatastrBtn.addEventListener('click', () => { showKatastr = !showKatastr; syncSettingsUI(); });
+      menuBarriersBtn.addEventListener('click', () => { showBarriers = !showBarriers; syncSettingsUI(); });
+      pauseBarriersBtn.addEventListener('click', () => { showBarriers = !showBarriers; syncSettingsUI(); });
+      menuUploadBtn.addEventListener('click', () => orthoFileInput.click());
+      pauseUploadBtn.addEventListener('click', () => orthoFileInput.click());
+
+      orthoFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        orthoLoaded = false;
+        orthoFailed = false;
+        orthoLabel = file.name;
+        useOrtho = true;
+        orthoImg.src = url;
+        syncSettingsUI();
+      });
+
+      menuSoundBtn.addEventListener('click', () => { soundOn = !soundOn; syncSettingsUI(); });
+      pauseSoundBtn.addEventListener('click', () => { soundOn = !soundOn; syncSettingsUI(); });
+      menuTouchBtn.addEventListener('click', () => { touchEnabled = !touchEnabled; syncSettingsUI(); });
+      pauseTouchBtn.addEventListener('click', () => { touchEnabled = !touchEnabled; syncSettingsUI(); });
+      menuSwapBtn.addEventListener('click', () => { swapControls = !swapControls; syncSettingsUI(); });
+      pauseSwapBtn.addEventListener('click', () => { swapControls = !swapControls; syncSettingsUI(); });
+
+      document.getElementById('startBtn').addEventListener('click', () => { AudioFX.ensure(); startGame(); });
+      document.getElementById('menuLeaderboardBtn').addEventListener('click', openLeaderboard);
+      document.getElementById('goLeaderboardBtn').addEventListener('click', openLeaderboard);
+      document.getElementById('lbCloseBtn').addEventListener('click', () => leaderboardOverlay.classList.add('hidden'));
+      lbTabTop.addEventListener('click', () => { lbTab = 'top'; renderLeaderboard(); });
+      lbTabRecent.addEventListener('click', () => { lbTab = 'recent'; renderLeaderboard(); });
+      lbRefreshBtn.addEventListener('click', loadLeaderboard);
+      saveScoreBtn.addEventListener('click', submitCurrentScore);
+
+      document.getElementById('btnPause').addEventListener('click', () => setPaused(true));
+      document.getElementById('btnQuickRestart').addEventListener('click', () => startGame());
+      document.getElementById('resumeBtn').addEventListener('click', () => setPaused(false));
+      document.getElementById('pauseRestartBtn').addEventListener('click', () => startGame());
+      document.getElementById('pauseMenuBtn').addEventListener('click', () => showMenu());
+      document.getElementById('goRestartBtn').addEventListener('click', () => startGame());
+      document.getElementById('goMenuBtn').addEventListener('click', () => showMenu());
+
+      function showMenu() {
+        mode = 'menu';
+        resetTouchState();
+        hud.classList.add('hidden');
+        pauseOverlay.classList.add('hidden');
+        gameOverOverlay.classList.add('hidden');
+        leaderboardOverlay.classList.add('hidden');
+        menuOverlay.classList.remove('hidden');
+        renderCatCards();
+        syncSettingsUI();
+      }
+
+      function setPaused(p) {
+        if (mode !== 'playing' && mode !== 'paused') return;
+        mode = p ? 'paused' : 'playing';
+        if (p) resetTouchState();
+        pauseOverlay.classList.toggle('hidden', !p);
+        syncSettingsUI();
+      }
+
+      /* ===================== 9. GENEROVÁNÍ SVĚTA ===================== */
+      function rectToPoly(x, y, w, h, roof) {
+        return {
+          points: [
+            { x: x - w / 2, y: y - h / 2 },
+            { x: x + w / 2, y: y - h / 2 },
+            { x: x + w / 2, y: y + h / 2 },
+            { x: x - w / 2, y: y + h / 2 }
+          ],
+          roof
+        };
+      }
+
+      function pointInPolygon(px, py, pts) {
+        let inside = false;
+        for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+          const xi = pts[i].x, yi = pts[i].y;
+          const xj = pts[j].x, yj = pts[j].y;
+          const intersect = ((yi > py) !== (yj > py)) &&
+            (px < ((xj - xi) * (py - yi)) / ((yj - yi) || 1e-9) + xi);
+          if (intersect) inside = !inside;
+        }
+        return inside;
+      }
+
+      function closestPointOnSegment(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy;
+        const t = lenSq > 0 ? clamp(((px - x1) * dx + (py - y1) * dy) / lenSq, 0, 1) : 0;
+        return { x: x1 + t * dx, y: y1 + t * dy };
+      }
+
+      function isBlocked(x, y, pad = 0) {
+        for (const h of houses) {
+          if (pointInPolygon(x, y, h.points)) return true;
+          if (pad > 0) {
+            const pts = h.points;
+            for (let i = 0; i < pts.length; i++) {
+              const a = pts[i], b = pts[(i + 1) % pts.length];
+              const cp = closestPointOnSegment(x, y, a.x, a.y, b.x, b.y);
+              if (dist(x, y, cp.x, cp.y) < pad) return true;
+            }
+          }
+        }
+        for (const pd of ponds) {
+          if (pointInPolygon(x, y, pd.points)) return true;
+          if (pad > 0) {
+            const pts = pd.points;
+            for (let i = 0; i < pts.length; i++) {
+              const a = pts[i], b = pts[(i + 1) % pts.length];
+              const cp = closestPointOnSegment(x, y, a.x, a.y, b.x, b.y);
+              if (dist(x, y, cp.x, cp.y) < pad) return true;
+            }
+          }
+        }
+        return false;
+      }
+
+      function pushOutOfPolygon(ent, pts) {
+        const inside = pointInPolygon(ent.x, ent.y, pts);
+        let bestDist = Infinity;
+        let bestCp = null;
+        for (let i = 0; i < pts.length; i++) {
+          const a = pts[i];
+          const b = pts[(i + 1) % pts.length];
+          const cp = closestPointOnSegment(ent.x, ent.y, a.x, a.y, b.x, b.y);
+          const d = dist(ent.x, ent.y, cp.x, cp.y);
+          if (d < bestDist) {
+            bestDist = d;
+            bestCp = cp;
+          }
+        }
+        if (!bestCp) return false;
+        if (inside) {
+          const dx = bestCp.x - ent.x;
+          const dy = bestCp.y - ent.y;
+          const d = Math.hypot(dx, dy) || 1;
+          ent.x = bestCp.x + (dx / d) * (ent.r + 1.5);
+          ent.y = bestCp.y + (dy / d) * (ent.r + 1.5);
+          return true;
+        }
+        if (bestDist < ent.r && bestDist > 0.001) {
+          const dx = ent.x - bestCp.x;
+          const dy = ent.y - bestCp.y;
+          ent.x += (dx / bestDist) * (ent.r - bestDist);
+          ent.y += (dy / bestDist) * (ent.r - bestDist);
+          return true;
+        }
+        return false;
+      }
+
+      function buildWorld() {
+        grassBlades = [];
+        flowers = [];
+        stones = [];
+        benches = [];
+        bushes = [];
+        people = [];
+        bowls = [];
+        prey = [];
+        particles = [];
+        ripples = [];
+        popups = [];
+
+        if (osmState === 'loaded' && (osmHouses.length > 0 || osmPonds.length > 0)) {
+          houses = osmHouses;
+          ponds = osmPonds;
+        } else {
+          houses = [
+            rectToPoly(520, 420, 210, 120, '#9a5443'),
+            rectToPoly(820, 380, 180, 110, '#7c5d49'),
+            rectToPoly(1210, 340, 220, 125, '#8b4e3e'),
+            rectToPoly(1760, 370, 250, 130, '#6f5547'),
+            rectToPoly(2120, 450, 190, 115, '#a25c47'),
+            rectToPoly(480, 1220, 215, 130, '#8b4e3e'),
+            rectToPoly(860, 1380, 195, 115, '#7c5d49'),
+            rectToPoly(1890, 1340, 240, 135, '#9a5443'),
+            rectToPoly(2240, 1210, 210, 120, '#6f5547')
+          ];
+          ponds = [
+            {
+              points: [
+                { x: 1030, y: 780 }, { x: 1180, y: 720 }, { x: 1290, y: 800 },
+                { x: 1260, y: 920 }, { x: 1110, y: 950 }, { x: 990, y: 880 }
+              ]
+            },
+            {
+              points: [
+                { x: 2040, y: 780 }, { x: 2190, y: 750 }, { x: 2290, y: 840 },
+                { x: 2250, y: 950 }, { x: 2090, y: 960 }, { x: 1990, y: 870 }
+              ]
+            }
+          ];
+        }
+
+        for (let i = 0; i < 240; i++) {
+          grassBlades.push({
+            x: 30 + Math.random() * (WORLD.w - 60),
+            y: WORLD.fence + 20 + Math.random() * (WORLD.h - WORLD.fence - 40),
+            h: 6 + Math.random() * 6
+          });
+        }
+
+        const fColors = ['#f6f2e9', '#f3d26b', '#e79ea1', '#dbe9cf'];
+        for (let i = 0; i < 160; i++) {
+          flowers.push({
+            x: 35 + Math.random() * (WORLD.w - 70),
+            y: WORLD.fence + 25 + Math.random() * (WORLD.h - WORLD.fence - 50),
+            r: 2.5 + Math.random() * 2.5,
+            c: fColors[Math.floor(Math.random() * fColors.length)]
+          });
+        }
+
+        const stoneSpots = [
+          { x: 820, y: 520, r: 22 }, { x: 1580, y: 420, r: 26 },
+          { x: 760, y: 1260, r: 20 }, { x: 1840, y: 1180, r: 28 },
+          { x: 2340, y: 720, r: 24 }, { x: 340, y: 980, r: 19 }
+        ];
+        stoneSpots.forEach((s) => {
+          if (!isBlocked(s.x, s.y, s.r + 12)) stones.push(s);
+        });
+
+        const peopleDefs = [
+          { name: 'Teta Jana', x: 1320, y: 690, shirt: '#c76d5b' },
+          { name: 'Děda Petr', x: 1620, y: 1020, shirt: '#4f7a9c' },
+          { name: 'Paní Marie', x: 960, y: 1280, shirt: '#8b6fa8' },
+          { name: 'Kluk Tomáš', x: 2020, y: 840, shirt: '#5b8f64' },
+          { name: 'Babička Eva', x: 640, y: 640, shirt: '#c48f48' }
+        ];
+        peopleDefs.forEach((pd) => {
+          const spot = isBlocked(pd.x, pd.y, 44) ? freeSpot(120) : { x: pd.x, y: pd.y };
+          benches.push({ x: spot.x, y: spot.y - 24, w: 92, h: 28 });
+          people.push({
+            name: pd.name,
+            x: spot.x,
+            y: spot.y,
+            r: 18,
+            shirt: pd.shirt,
+            cooldown: 0,
+            treatCooldown: 0,
+            ignoreTimer: 0,
+            begCount: 0,
+            mealsGiven: 0
+          });
+        });
+
+        const bushSpots = [
+          { x: 1180, y: 640, r: 34 }, { x: 1480, y: 880, r: 38 },
+          { x: 860, y: 1040, r: 36 }, { x: 1740, y: 740, r: 32 },
+          { x: 1160, y: 1380, r: 40 }, { x: 1920, y: 1180, r: 35 },
+          { x: 660, y: 840, r: 34 }, { x: 2220, y: 1060, r: 36 }
+        ];
+        bushSpots.forEach((b) => {
+          const spot = isBlocked(b.x, b.y, b.r) ? freeSpot(110) : { x: b.x, y: b.y };
+          bushes.push({ x: spot.x, y: spot.y, r: b.r });
+        });
+
+        for (let i = 0; i < 5; i++) spawnBowl();
+        for (let i = 0; i < 12; i++) spawnPrey();
+      }
+
+      function freeSpot(margin = 100) {
+        for (let attempt = 0; attempt < 60; attempt++) {
+          const x = margin + Math.random() * (WORLD.w - margin * 2);
+          const y = Math.max(WORLD.fence + 24, margin) + Math.random() * (WORLD.h - margin * 2);
+          if (!isBlocked(x, y, 28)) return { x, y };
+        }
+        return { x: WORLD.w * 0.5, y: WORLD.h * 0.5 };
+      }
+
+      function addPopup(x, y, text, color = '#ffffff') {
+        popups.push({ x, y, text, color, life: 1.2 });
+      }
+
+      function spawnHearts(x, y, count = 5) {
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: x + (Math.random() - 0.5) * 28,
+            y: y - 10 + (Math.random() - 0.5) * 14,
+            vx: (Math.random() - 0.5) * 32,
+            vy: -36 - Math.random() * 26,
+            life: 0.9 + Math.random() * 0.4
+          });
+        }
+      }
+
+      function spawnBowl(pos) {
+        const spot = pos && !isBlocked(pos.x, pos.y, 18) ? pos : freeSpot(90);
+        bowls.push({ x: spot.x, y: spot.y, r: 16 });
+      }
+
+      function spawnPrey() {
+        const spot = freeSpot(80);
+        const type = Math.random() < 0.55 ? 'mouse' : 'bug';
+        prey.push({
+          type,
+          x: spot.x,
+          y: spot.y,
+          r: type === 'mouse' ? 10 : 7,
+          angle: Math.random() * Math.PI * 2,
+          changeTimer: 1 + Math.random() * 2,
+          scared: 0,
+          escapeCd: 0
+        });
+      }
+
+      function eatBowl(idx) {
+        const b = bowls[idx];
+        if (!b || !cat) return;
+        bowls.splice(idx, 1);
+        const gain = cat.arch.bowlBonus || 30;
+        cat.hunger = clamp(cat.hunger + gain, 0, 100);
+        cat.mood = clamp(cat.mood + 2, 0, 100);
+        score += 1;
+        AudioFX.crunch();
+        addPopup(b.x, b.y - 16, `+${gain} hlad`, '#ffe89e');
+      }
+
+      function catchPrey(idx) {
+        const pr = prey[idx];
+        if (!pr || !cat || pr.escapeCd > 0) return;
+
+        if (pr.type === 'bug') {
+          const catchChance = cat.sprinting
+            ? (cat.arch.bugCatchSprint ?? 1.0)
+            : (cat.arch.bugCatchWalk ?? 1.0);
+
+          if (catchChance <= 0) {
+            pr.escapeCd = 1.6;
+            pr.scared = 1.0;
+            pr.angle = Math.atan2(pr.y - cat.y, pr.x - cat.x);
+            addPopup(pr.x, pr.y - 18, '🪲 Musíš sprintovat!', '#f3d26b');
+            return;
+          }
+          if (Math.random() > catchChance) {
+            pr.escapeCd = 1.3;
+            pr.scared = 1.0;
+            pr.angle = Math.atan2(pr.y - cat.y, pr.x - cat.x);
+            cat.mood = clamp(cat.mood - 2, 0, 100);
+            addPopup(pr.x, pr.y - 18, '🪲 Unikl ti! (-2 nálada)', '#f2a29b');
+            return;
+          }
+        }
+
+        prey.splice(idx, 1);
+        AudioFX.catchSound();
+        if (pr.type === 'mouse') {
+          mouseCount += 1;
+          score += 4;
+          const hGain = cat.arch.huntBonus || 28;
+          cat.hunger = clamp(cat.hunger + hGain, 0, 100);
+          cat.mood = clamp(cat.mood + 14, 0, 100);
+          addPopup(pr.x, pr.y - 18, `🐭 +${hGain} hlad (+4 b.)`, '#b9f0cc');
+        } else {
+          bugCount += 1;
+          score += 1;
+          cat.hunger = clamp(cat.hunger + 8, 0, 100);
+          cat.mood = clamp(cat.mood + 12, 0, 100);
+          addPopup(pr.x, pr.y - 18, '🪲 +8 hlad, +12 nálada', '#d8f3a0');
+        }
+      }
+
+      function triggerMeow() {
+        if (mode !== 'playing' || !cat) return;
+        AudioFX.ensure();
+        AudioFX.playMeow(cat.arch.id);
+        const isLoud = cat.arch.id === 'siamka';
+        ripples.push({ x: cat.x, y: cat.y, r: 10, life: 0.9, loud: isLoud });
+        addPopup(cat.x, cat.y - 26, cat.arch.meowText || 'Mňau!', '#fff3c4');
+
+        meowSpamCount += 1;
+        meowSpamTimer = 7.0;
+
+        const scareRange = isLoud ? 280 : 150;
+        prey.forEach((pr) => {
+          if (pr.type === 'mouse' && dist(cat.x, cat.y, pr.x, pr.y) < scareRange) {
+            pr.angle = Math.atan2(pr.y - cat.y, pr.x - cat.x);
+            pr.scared = 1.2;
+          }
+        });
+
+        let gotReaction = false;
+        let nearPerson = false;
+
+        people.forEach((p) => {
+          const d = dist(cat.x, cat.y, p.x, p.y);
+          if (d < 175) nearPerson = true;
+
+          if (isLoud && d < 320 && p.cooldown > 0) {
+            p.cooldown = Math.max(0, p.cooldown - 5);
+            gotReaction = true;
+            addPopup(p.x, p.y - 26, 'Slyšel tě!', '#ffe89e');
+          } else if (d < 150 && p.ignoreTimer <= 0 && Math.random() < 0.35) {
+            p.ignoreTimer = 14;
+            cat.mood = clamp(cat.mood - 5, 0, 100);
+            addPopup(p.x, p.y - 26, 'Nic nedostaneš (-5 nálada)', '#f2a29b');
+          }
+        });
+
+        if (!gotReaction && meowSpamCount >= 2) {
+          const penalty = nearPerson
+            ? Math.min(14, (meowSpamCount - 1) * 4 + 2)
+            : Math.min(6, meowSpamCount - 1);
+          cat.mood = clamp(cat.mood - penalty, 0, 100);
+          const msg = nearPerson
+            ? `Ignorují tě… (-${penalty} nálada)`
+            : `Zbytečné mňoukání (-${penalty} nálada)`;
+          addPopup(cat.x, cat.y - 44, msg, '#f2a29b');
+        }
+      }
+
+      function startGame() {
+        const arch = getCatById(selectedCatId);
+        elapsed = 0;
+        mouseCount = 0;
+        bugCount = 0;
+        score = 0;
+        petCount = 0;
+        bowlTimer = 0;
+        preyTimer = 0;
+        exhaustedMoodCd = 0;
+        waterWarnCd = 0;
+        meowSpamCount = 0;
+        meowSpamTimer = 0;
+        nearestAction = null;
+        resetTouchState();
+
+        buildWorld();
+        const spawn = freeSpot(180);
+        cat = {
+          arch,
+          x: spawn.x,
+          y: spawn.y,
+          r: 10,
+          angle: 0,
+          walkPhase: 0,
+          hunger: 100,
+          energy: 100,
+          mood: 100,
+          sneaking: false,
+          sprinting: false,
+          hidden: false
+        };
+
+        const halfW = viewW / (2 * CAM_ZOOM);
+        const halfH = viewH / (2 * CAM_ZOOM);
+        cam.x = clamp(cat.x - halfW, 0, Math.max(0, WORLD.w - halfW * 2));
+        cam.y = clamp(cat.y - halfH, 0, Math.max(0, WORLD.h - halfH * 2));
+
+        hudCatBadge.innerHTML = getCatSvgMarkup(arch);
+        menuOverlay.classList.add('hidden');
+        pauseOverlay.classList.add('hidden');
+        gameOverOverlay.classList.add('hidden');
+        leaderboardOverlay.classList.add('hidden');
+        hud.classList.remove('hidden');
+
+        mode = 'playing';
+        syncSettingsUI();
+      }
+
+      function relocateEntitiesOutOfBarriers() {
+        people.forEach((p, idx) => {
+          if (isBlocked(p.x, p.y, 40)) {
+            const spot = freeSpot(120);
+            p.x = spot.x;
+            p.y = spot.y;
+            if (benches[idx]) {
+              benches[idx].x = spot.x;
+              benches[idx].y = spot.y - 24;
+            }
+          }
+        });
+        bushes.forEach((b) => {
+          if (isBlocked(b.x, b.y, b.r)) {
+            const spot = freeSpot(110);
+            b.x = spot.x;
+            b.y = spot.y;
+          }
+        });
+        bowls.forEach((bw) => {
+          if (isBlocked(bw.x, bw.y, 20)) {
+            const spot = freeSpot(90);
+            bw.x = spot.x;
+            bw.y = spot.y;
+          }
+        });
+      }
+
+      function performAction() {
+        if (mode !== 'playing' || !cat || !nearestAction) return;
+        AudioFX.ensure();
+
+        if (nearestAction.type === 'person') {
+          const p = nearestAction.target;
+          if (cat.arch.id === 'lovec' && cat.sprinting) {
+            p.cooldown = 12;
+            cat.mood = clamp(cat.mood - 6, 0, 100);
+            addPopup(p.x, p.y - 26, 'Moc rychle! Uskočil ses', '#f3d26b');
+            return;
+          }
+
+          p.cooldown = cat.arch.personCooldownSec || 18;
+          petCount++;
+          cat.mood = clamp(cat.mood + cat.arch.petMoodBonus, 0, 100);
+          AudioFX.purr();
+          spawnHearts(cat.x, cat.y, 6);
+          addPopup(cat.x, cat.y - 34, `+${cat.arch.petMoodBonus} nálada`, '#b9f0cc');
+
+          const maxMeals = cat.arch.maxConsecutiveMeals ?? 1;
+          if (p.treatCooldown <= 0 && maxMeals > 0 && p.mealsGiven < maxMeals && Math.random() < cat.arch.treatChance) {
+            p.mealsGiven += 1;
+            if (cat.arch.id === 'mazak') {
+              cat.hunger = clamp(cat.hunger + 16, 0, 100);
+              addPopup(p.x, p.y + 18, '🦴 Malý pamlsek (+16)', '#ffe89e');
+            } else {
+              spawnBowl({ x: p.x + (Math.random() * 64 - 32), y: p.y + 46 });
+              const label = (cat.arch.id === 'gaucak' && p.mealsGiven === 1) ? '🎁 Miska! (1/2)' :
+                            (cat.arch.id === 'gaucak' && p.mealsGiven === 2) ? '🎁 Druhá miska! (2/2)' :
+                            '🎁 Jídlo od člověka!';
+              addPopup(p.x, p.y + 18, label, '#ffe89e');
+            }
+            if (p.mealsGiven >= maxMeals) {
+              p.treatCooldown = cat.arch.treatCooldownSec || 48;
+            }
+          } else if (p.treatCooldown > 0) {
+            addPopup(p.x, p.y + 18, 'Jídlo až za chvíli', '#e9dfd2');
+          } else {
+            addPopup(p.x, p.y + 18, 'Jen pohlazení', '#e9dfd2');
+          }
+        } else if (nearestAction.type === 'bowl') {
+          const idx = bowls.indexOf(nearestAction.target);
+          if (idx !== -1) eatBowl(idx);
+        } else if (nearestAction.type === 'prey') {
+          const idx = prey.indexOf(nearestAction.target);
+          if (idx !== -1) catchPrey(idx);
+        }
+      }
+
+      function resolveCollisions(ent, isCat = false) {
+        const minY = (useOrtho && orthoLoaded) ? ent.r + 12 : WORLD.fence + ent.r + 10;
+        ent.x = clamp(ent.x, ent.r + 12, WORLD.w - ent.r - 12);
+        ent.y = clamp(ent.y, minY, WORLD.h - ent.r - 12);
+
+        for (const h of houses) {
+          pushOutOfPolygon(ent, h.points);
+        }
+        for (const pd of ponds) {
+          if (pushOutOfPolygon(ent, pd.points) && isCat && waterWarnCd <= 0) {
+            waterWarnCd = 1.6;
+            cat.mood = clamp(cat.mood - 10, 0, 100);
+            addPopup(cat.x, cat.y - 22, '💦 Brr, voda! (-10 nálada)', '#9bd8ff');
+            ripples.push({ x: cat.x, y: cat.y, r: 8, life: 0.7, loud: true });
+          }
+        }
+
+        if (useOrtho && orthoLoaded) return;
+
+        for (const s of stones) {
+          const dx = ent.x - s.x;
+          const dy = ent.y - s.y;
+          const d = Math.hypot(dx, dy);
+          const minD = ent.r + s.r;
+          if (d < minD && d > 0.001) {
+            ent.x += (dx / d) * (minD - d);
+            ent.y += (dy / d) * (minD - d);
+          }
+        }
+        for (const b of benches) {
+          const cx = clamp(ent.x, b.x - b.w / 2, b.x + b.w / 2);
+          const cy = clamp(ent.y, b.y - b.h / 2, b.y + b.h / 2);
+          const dx = ent.x - cx, dy = ent.y - cy, d = Math.hypot(dx, dy);
+          if (d < ent.r && d > 0.001) {
+            ent.x += (dx / d) * (ent.r - d);
+            ent.y += (dy / d) * (ent.r - d);
+          }
+        }
+      }
+
+      /* ===================== 10. UPDATE SMYČKA ===================== */
+      function update(dt) {
+        if (mode !== 'playing' || !cat) return;
+        elapsed += dt;
+
+        let ix = 0, iy = 0;
+        if (keys.has('w') || keys.has('arrowup')) iy -= 1;
+        if (keys.has('s') || keys.has('arrowdown')) iy += 1;
+        if (keys.has('a') || keys.has('arrowleft')) ix -= 1;
+        if (keys.has('d') || keys.has('arrowright')) ix += 1;
+
+        if (joyActive && (joyVec.x !== 0 || joyVec.y !== 0)) {
+          ix = joyVec.x;
+          iy = joyVec.y;
+        }
+
+        const mag = Math.hypot(ix, iy);
+        if (mag > 1) { ix /= mag; iy /= mag; }
+
+        const wantsSneak = keys.has('c') || keys.has(' ') || touchSneakHeld;
+        const wantsSprint = keys.has('shift') || touchSprintHeld;
+
+        cat.sneaking = wantsSneak && !wantsSprint;
+        cat.sprinting = wantsSprint && mag > 0.08 && cat.energy > 3;
+
+        let spd = cat.arch.speed;
+        if (cat.sneaking) spd *= cat.arch.sneakMult;
+        if (cat.sprinting) spd *= cat.arch.sprintMult;
+        if (cat.mood < 40) spd *= 0.82;
+
+        if (mag > 0.05) {
+          cat.x += ix * spd * dt;
+          cat.y += iy * spd * dt;
+          cat.angle = Math.atan2(iy, ix);
+          cat.walkPhase += dt * (cat.sprinting ? 14 : cat.sneaking ? 5 : 9);
+        }
+        if (waterWarnCd > 0) waterWarnCd = Math.max(0, waterWarnCd - dt);
+        if (meowSpamTimer > 0) {
+          meowSpamTimer = Math.max(0, meowSpamTimer - dt);
+          if (meowSpamTimer === 0) meowSpamCount = 0;
+        }
+        resolveCollisions(cat, true);
+        cat.hidden = bushes.some((b) => dist(cat.x, cat.y, b.x, b.y) < b.r - 4);
+
+        if (exhaustedMoodCd > 0) exhaustedMoodCd = Math.max(0, exhaustedMoodCd - dt);
+        if (cat.sprinting) {
+          cat.energy = clamp(cat.energy - cat.arch.energyDrain * dt, 0, 100);
+          if (cat.energy <= 0 && exhaustedMoodCd <= 0) {
+            cat.mood = clamp(cat.mood - 4, 0, 100);
+            exhaustedMoodCd = 2.0;
+            addPopup(cat.x, cat.y - 30, 'Vyčerpání! -4 nálada', '#f6c177');
+          }
+        } else {
+          const moodRegenMult = cat.mood < 40 ? 0.65 : 1.0;
+          cat.energy = clamp(cat.energy + cat.arch.energyRegen * moodRegenMult * (mag < 0.05 ? 1.25 : 0.6) * dt, 0, 100);
+        }
+        cat.hunger = clamp(cat.hunger - (cat.arch.hungerRate + (cat.sprinting ? 0.65 : 0)) * dt, 0, 100);
+
+        const nearPerson = people.some((p) => dist(cat.x, cat.y, p.x, p.y) < 170);
+        let moodMult = 1.0;
+        if (nearPerson || cat.hidden) moodMult *= 0.6;
+        else moodMult *= 1.15;
+        if (cat.hunger < 25) moodMult *= 2.0;
+        cat.mood = clamp(cat.mood - cat.arch.moodRate * moodMult * dt, 0, 100);
+
+        people.forEach((p) => {
+          if (p.cooldown > 0) p.cooldown = Math.max(0, p.cooldown - dt);
+          if (p.treatCooldown > 0) {
+            p.treatCooldown = Math.max(0, p.treatCooldown - dt);
+            if (p.treatCooldown === 0) p.mealsGiven = 0;
+          }
+          if (p.ignoreTimer > 0) p.ignoreTimer = Math.max(0, p.ignoreTimer - dt);
+        });
+
+        bowlTimer += dt;
+        if (bowlTimer > 18 && bowls.length < 5) { bowlTimer = 0; spawnBowl(); }
+        preyTimer += dt;
+        if (preyTimer > 7 && prey.length < 14) { preyTimer = 0; spawnPrey(); }
+
+        for (let i = bowls.length - 1; i >= 0; i--) {
+          if (dist(cat.x, cat.y, bowls[i].x, bowls[i].y) < cat.r + bowls[i].r + 6) eatBowl(i);
+        }
+
+        const baseDetect = cat.sneaking ? 148 * (cat.arch.sneakDetectMult ?? 0.5) : 148 * (cat.arch.detectMult ?? 1.0);
+        for (let i = prey.length - 1; i >= 0; i--) {
+          const pr = prey[i];
+          if (pr.escapeCd > 0) pr.escapeCd = Math.max(0, pr.escapeCd - dt);
+          const dCat = dist(cat.x, cat.y, pr.x, pr.y);
+          if (pr.escapeCd <= 0 && dCat < cat.r + pr.r + 9) { catchPrey(i); continue; }
+          pr.changeTimer -= dt;
+          if (pr.scared > 0) pr.scared = Math.max(0, pr.scared - dt);
+          const detectRange = Math.max(20, pr.type === 'bug' ? baseDetect * 0.45 : baseDetect);
+          if (!cat.hidden && dCat < detectRange) {
+            const zigzag = pr.type === 'mouse' ? Math.sin(elapsed * 12 + i) * 0.42 : 0;
+            pr.angle = Math.atan2(pr.y - cat.y, pr.x - cat.x) + zigzag;
+            pr.scared = pr.type === 'mouse' ? 0.75 : 0.35;
+          } else if (pr.changeTimer <= 0) {
+            pr.angle += (Math.random() - 0.5) * 1.8;
+            pr.changeTimer = 1.2 + Math.random() * 2.2;
+          }
+          const fleeBoost = pr.scared > 0
+            ? (pr.type === 'mouse' ? 1.95 * (cat.arch.preyFleeMult ?? 1.0) : 1.15)
+            : 1;
+          const prSpd = (pr.type === 'mouse' ? 74 : 38) * fleeBoost;
+          pr.x += Math.cos(pr.angle) * prSpd * dt;
+          pr.y += Math.sin(pr.angle) * prSpd * dt;
+          resolveCollisions(pr);
+          if (pr.x <= pr.r + 16 || pr.x >= WORLD.w - pr.r - 16 || pr.y <= pr.r + 16 || pr.y >= WORLD.h - pr.r - 16) {
+            pr.angle += Math.PI * 0.7;
+          }
+        }
+
+        nearestAction = null;
+        let bestD = 88;
+        people.forEach((p) => {
+          const d = dist(cat.x, cat.y, p.x, p.y);
+          if (d < bestD && p.cooldown <= 0) { bestD = d; nearestAction = { type: 'person', target: p, label: `Pohladit (${p.name})` }; }
+        });
+        bowls.forEach((b) => {
+          const d = dist(cat.x, cat.y, b.x, b.y);
+          if (d < bestD) { bestD = d; nearestAction = { type: 'bowl', target: b, label: 'Sníst misku' }; }
+        });
+        prey.forEach((pr) => {
+          const d = dist(cat.x, cat.y, pr.x, pr.y);
+          if (d < 64 && d < bestD) { bestD = d; nearestAction = { type: 'prey', target: pr, label: 'Chytit!' }; }
+        });
+
+        const halfW = viewW / (2 * CAM_ZOOM);
+        const halfH = viewH / (2 * CAM_ZOOM);
+        const targetCamX = clamp(cat.x - halfW, 0, Math.max(0, WORLD.w - halfW * 2));
+        const targetCamY = clamp(cat.y - halfH, 0, Math.max(0, WORLD.h - halfH * 2));
+        cam.x += (targetCamX - cam.x) * Math.min(1, dt * 8);
+        cam.y += (targetCamY - cam.y) * Math.min(1, dt * 8);
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          particles[i].x += particles[i].vx * dt;
+          particles[i].y += particles[i].vy * dt;
+          particles[i].life -= dt;
+          if (particles[i].life <= 0) particles.splice(i, 1);
+        }
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          ripples[i].r += (ripples[i].loud ? 260 : 190) * dt;
+          ripples[i].life -= dt * 1.4;
+          if (ripples[i].life <= 0) ripples.splice(i, 1);
+        }
+        for (let i = popups.length - 1; i >= 0; i--) {
+          popups[i].y -= 28 * dt;
+          popups[i].life -= dt;
+          if (popups[i].life <= 0) popups.splice(i, 1);
+        }
+
+        barHunger.style.width = `${cat.hunger}%`;
+        barEnergy.style.width = `${cat.energy}%`;
+        barMood.style.width = `${cat.mood}%`;
+        valHunger.textContent = `${Math.round(cat.hunger)}%`;
+        valEnergy.textContent = `${Math.round(cat.energy)}%`;
+        valMood.textContent = `${Math.round(cat.mood)}%`;
+        statTime.textContent = formatTime(elapsed);
+        statMice.textContent = String(mouseCount);
+        statBugs.textContent = String(bugCount);
+        statPets.textContent = String(petCount);
+        statScore.textContent = String(score);
+
+        let st = (useOrtho && orthoLoaded) ? 'Dobrá Voda u Pacova' : 'Na dvorku';
+        if (cat.mood < 20) st = 'Špatná nálada! Hledej pohlazení';
+        else if (cat.hidden) st = 'V úkrytu';
+        else if (cat.sprinting) st = 'Sprintuje';
+        else if (cat.sneaking) st = 'Plíží se';
+        else if (nearestAction) st = nearestAction.label;
+        hudStatusText.textContent = `${cat.arch.name} • ${st}`;
+
+        if (cat.hunger <= 0) endGame('Kočičce došlo jídlo a dostala hlad.');
+        else if (cat.mood <= 0) endGame('Kočičce klesla nálada na nulu a šla se schovat domů.');
+      }
+
+      function endGame(reason) {
+        mode = 'gameover';
+        resetTouchState();
+        saveBestTime(elapsed);
+        lastRunEntry = {
+          catId: cat ? cat.arch.id : selectedCatId,
+          score,
+          timeSec: Math.floor(elapsed),
+          mice: mouseCount,
+          bugs: bugCount,
+          pets: petCount
+        };
+        scoreSavedForRun = false;
+        saveScoreBtn.disabled = false;
+        saveScoreStatus.textContent = '';
+
+        document.getElementById('goReason').textContent = reason;
+        document.getElementById('goTime').textContent = formatTime(elapsed);
+        document.getElementById('goScore').textContent = `${score} (${mouseCount}/${bugCount})`;
+        document.getElementById('goPets').textContent = String(petCount);
+        hud.classList.add('hidden');
+        gameOverOverlay.classList.remove('hidden');
+        syncSettingsUI();
+      }
+
+      /* ===================== 11. VYKRESLOVÁNÍ ===================== */
+      function drawPolygonPath(pts) {
+        if (!pts || pts.length < 3) return;
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.closePath();
+      }
+
+      function drawCat(c) {
+        const col = c.arch.colors;
+        const bob = Math.sin(c.walkPhase) * (c.sprinting ? 2.4 : 1.2);
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.scale(0.58, 0.58);
+        if (c.hidden) ctx.globalAlpha = 0.62;
+
+        ctx.fillStyle = 'rgba(20, 30, 16, 0.34)';
+        ctx.beginPath(); ctx.ellipse(0, 12, 18, 9, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.rotate(c.angle);
+
+        ctx.strokeStyle = col.tail;
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-14, 0);
+        ctx.quadraticCurveTo(-24, Math.sin(elapsed * 5) * 8, -30, Math.sin(elapsed * 5) * 5);
+        ctx.stroke();
+
+        ctx.fillStyle = col.body;
+        ctx.strokeStyle = 'rgba(25,20,16,0.36)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.ellipse(0, bob * 0.4, 17, 11.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = col.body;
+        ctx.beginPath(); ctx.ellipse(12, 0, 11, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = col.dark;
+        ctx.beginPath();
+        ctx.moveTo(10, -8); ctx.lineTo(17, -14); ctx.lineTo(18, -5); ctx.closePath();
+        ctx.moveTo(10, 8); ctx.lineTo(17, 14); ctx.lineTo(18, 5); ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = col.muzzle;
+        ctx.beginPath(); ctx.ellipse(18, 0, 5.2, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = col.eye;
+        ctx.beginPath();
+        ctx.arc(16, -4, 2.2, 0, Math.PI * 2);
+        ctx.arc(16, 4, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function render() {
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, viewW, viewH);
+
+        ctx.save();
+        ctx.scale(CAM_ZOOM, CAM_ZOOM);
+        ctx.translate(-cam.x, -cam.y);
+
+        const showOrtho = useOrtho && orthoLoaded;
+        if (showOrtho) {
+          ctx.drawImage(orthoImg, 0, 0, WORLD.w, WORLD.h);
+        } else {
+          ctx.fillStyle = '#7da166';
+          ctx.fillRect(0, 0, WORLD.w, WORLD.h);
+
+          ctx.fillStyle = 'rgba(164, 200, 126, 0.28)';
+          ctx.beginPath(); ctx.arc(700, 740, 420, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(1980, 1120, 500, 0, Math.PI * 2); ctx.fill();
+
+          ctx.strokeStyle = '#d3c1a0';
+          ctx.lineWidth = 88;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(120, 920);
+          ctx.bezierCurveTo(640, 860, 920, 560, 1460, 680);
+          ctx.bezierCurveTo(1920, 780, 2360, 960, 2660, 940);
+          ctx.moveTo(1380, 160);
+          ctx.bezierCurveTo(1340, 720, 1440, 1280, 1360, 1840);
+          ctx.moveTo(640, 1260);
+          ctx.bezierCurveTo(1180, 1340, 1740, 1260, 2320, 1280);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#e0d1b4';
+          ctx.lineWidth = 62;
+          ctx.stroke();
+
+          ctx.fillStyle = '#8b6546';
+          ctx.fillRect(0, 0, WORLD.w, WORLD.fence);
+          ctx.fillStyle = '#a47b57';
+          for (let x = 8; x < WORLD.w; x += 38) ctx.fillRect(x, 6, 26, WORLD.fence - 10);
+
+          ctx.strokeStyle = 'rgba(65, 92, 48, 0.35)';
+          ctx.lineWidth = 2;
+          grassBlades.forEach((g) => {
+            ctx.beginPath();
+            ctx.moveTo(g.x, g.y); ctx.lineTo(g.x - 2, g.y - g.h);
+            ctx.moveTo(g.x + 4, g.y); ctx.lineTo(g.x + 6, g.y - g.h + 1);
+            ctx.stroke();
+          });
+          flowers.forEach((f) => {
+            ctx.fillStyle = f.c;
+            ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+          });
+
+          stones.forEach((s) => {
+            ctx.fillStyle = 'rgba(25, 35, 20, 0.22)';
+            ctx.beginPath(); ctx.ellipse(s.x + 4, s.y + 5, s.r, s.r * 0.86, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#9aa19c';
+            ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+          });
+
+          ponds.forEach((pd) => {
+            drawPolygonPath(pd.points);
+            ctx.fillStyle = '#4e91b8';
+            ctx.fill();
+            ctx.strokeStyle = '#366f91';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+          });
+
+          houses.forEach((h) => {
+            ctx.save();
+            ctx.translate(8, 10);
+            drawPolygonPath(h.points);
+            ctx.fillStyle = 'rgba(22, 30, 18, 0.26)';
+            ctx.fill();
+            ctx.restore();
+
+            drawPolygonPath(h.points);
+            ctx.fillStyle = h.roof || '#8b4e3e';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(35, 22, 16, 0.55)';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          });
+        }
+
+        if (showKatastr && katastrLoaded) {
+          ctx.save();
+          ctx.globalAlpha = 0.68;
+          ctx.drawImage(katastrImg, 0, 0, WORLD.w, WORLD.h);
+          ctx.restore();
+        }
+
+        if (showBarriers) {
+          houses.forEach((h) => {
+            drawPolygonPath(h.points);
+            ctx.fillStyle = 'rgba(220, 70, 50, 0.28)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(220, 70, 50, 0.88)';
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+          });
+          ponds.forEach((pd) => {
+            drawPolygonPath(pd.points);
+            ctx.fillStyle = 'rgba(40, 150, 230, 0.34)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(40, 150, 230, 0.92)';
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+          });
+        }
+
+        benches.forEach((b) => {
+          ctx.fillStyle = 'rgba(30,40,24,0.28)';
+          ctx.fillRect(b.x - b.w / 2 + 4, b.y - b.h / 2 + 6, b.w, b.h);
+          ctx.fillStyle = '#8b6342';
+          ctx.fillRect(b.x - b.w / 2, b.y - b.h / 2, b.w, b.h);
+          ctx.strokeStyle = '#5e4028';
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(b.x - b.w / 2, b.y - b.h / 2, b.w, b.h);
+        });
+
+        people.forEach((p) => {
+          ctx.fillStyle = 'rgba(20,30,16,0.3)';
+          ctx.beginPath(); ctx.ellipse(p.x, p.y + 10, 20, 11, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = p.shirt;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f2c7a4';
+          ctx.beginPath(); ctx.arc(p.x, p.y - 4, 11, 0, Math.PI * 2); ctx.fill();
+          if (p.cooldown <= 0) {
+            ctx.fillStyle = '#ffe588';
+            ctx.beginPath(); ctx.arc(p.x + 15, p.y - 16, 6, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#3a3020';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('♥', p.x + 15, p.y - 12.5);
+          }
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = 'rgba(20,24,18,0.75)';
+          ctx.strokeText(p.name, p.x, p.y + 32);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(p.name, p.x, p.y + 32);
+        });
+
+        bowls.forEach((b) => {
+          ctx.fillStyle = 'rgba(20,30,16,0.28)';
+          ctx.beginPath(); ctx.ellipse(b.x, b.y + 6, 17, 10, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#4f86b5';
+          ctx.beginPath(); ctx.ellipse(b.x, b.y, 16, 11, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#8b5732';
+          ctx.beginPath(); ctx.ellipse(b.x, b.y - 1, 11.5, 7, 0, 0, Math.PI * 2); ctx.fill();
+        });
+
+        prey.forEach((pr) => {
+          ctx.save();
+          ctx.translate(pr.x, pr.y);
+          ctx.rotate(pr.angle);
+          if (pr.type === 'mouse') {
+            ctx.strokeStyle = '#d89b9e';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(-18, 2); ctx.stroke();
+            ctx.fillStyle = '#8d8f91';
+            ctx.beginPath(); ctx.ellipse(0, 0, 9, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#c9a6a6';
+            ctx.beginPath(); ctx.arc(5, -4, 3, 0, Math.PI * 2); ctx.arc(5, 4, 3, 0, Math.PI * 2); ctx.fill();
+          } else {
+            ctx.fillStyle = '#47593e';
+            ctx.beginPath(); ctx.ellipse(0, 0, 6.5, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#97c46a';
+            ctx.beginPath(); ctx.arc(4, 0, 2.5, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        });
+
+        ripples.forEach((rp) => {
+          ctx.save();
+          ctx.strokeStyle = rp.loud ? `rgba(189, 228, 255, ${rp.life})` : `rgba(255, 250, 236, ${rp.life})`;
+          ctx.lineWidth = rp.loud ? 4 : 2.5;
+          ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        });
+
+        if (cat) drawCat(cat);
+
+        bushes.forEach((b) => {
+          ctx.save();
+          if (showOrtho) ctx.globalAlpha = 0.72;
+          ctx.fillStyle = 'rgba(20, 32, 16, 0.25)';
+          ctx.beginPath(); ctx.arc(b.x + 6, b.y + 8, b.r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#4c7a43';
+          ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#5e9150';
+          ctx.beginPath(); ctx.arc(b.x - b.r * 0.24, b.y - b.r * 0.2, b.r * 0.62, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+
+        particles.forEach((pt) => {
+          ctx.save();
+          ctx.globalAlpha = clamp(pt.life, 0, 1);
+          ctx.font = '18px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('❤️', pt.x, pt.y);
+          ctx.restore();
+        });
+
+        popups.forEach((po) => {
+          ctx.save();
+          ctx.globalAlpha = clamp(po.life, 0, 1);
+          ctx.font = 'bold 14px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = 'rgba(24, 32, 20, 0.75)';
+          ctx.strokeText(po.text, po.x, po.y);
+          ctx.fillStyle = po.color;
+          ctx.fillText(po.text, po.x, po.y);
+          ctx.restore();
+        });
+
+        ctx.restore();
+
+        if (mode === 'playing' && cat) {
+          const mw = 108;
+          const mh = Math.round(mw * (WORLD.h / WORLD.w));
+          const mx = viewW - mw - 12;
+          const my = viewH < 700 ? 132 : 140;
+          const sx = mw / WORLD.w;
+          const sy = mh / WORLD.h;
+
+          ctx.save();
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(mx, my, mw, mh, 10); else ctx.rect(mx, my, mw, mh);
+          ctx.clip();
+
+          if (showOrtho) {
+            ctx.drawImage(orthoImg, mx, my, mw, mh);
+          } else {
+            ctx.fillStyle = 'rgba(34, 46, 32, 0.72)';
+            ctx.fillRect(mx, my, mw, mh);
+            ponds.forEach((pd) => {
+              ctx.beginPath();
+              pd.points.forEach((pt, idx) => {
+                if (idx === 0) ctx.moveTo(mx + pt.x * sx, my + pt.y * sy);
+                else ctx.lineTo(mx + pt.x * sx, my + pt.y * sy);
+              });
+              ctx.closePath();
+              ctx.fillStyle = '#4e91b8';
+              ctx.fill();
+            });
+            houses.forEach((h) => {
+              ctx.beginPath();
+              h.points.forEach((pt, idx) => {
+                if (idx === 0) ctx.moveTo(mx + pt.x * sx, my + pt.y * sy);
+                else ctx.lineTo(mx + pt.x * sx, my + pt.y * sy);
+              });
+              ctx.closePath();
+              ctx.fillStyle = '#a46453';
+              ctx.fill();
+            });
+          }
+
+          people.forEach((p) => {
+            ctx.fillStyle = p.cooldown <= 0 ? '#f3d26b' : '#b8b8b8';
+            ctx.beginPath(); ctx.arc(mx + p.x * sx, my + p.y * sy, 2.5, 0, Math.PI * 2); ctx.fill();
+          });
+          bowls.forEach((b) => {
+            ctx.fillStyle = '#5ec2ff';
+            ctx.beginPath(); ctx.arc(mx + b.x * sx, my + b.y * sy, 2.1, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.fillStyle = '#ff6b4a';
+          ctx.beginPath(); ctx.arc(mx + cat.x * sx, my + cat.y * sy, 3.4, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(mx, my, mw, mh, 10); else ctx.rect(mx, my, mw, mh);
+          ctx.stroke();
+        }
+
+        if (mode === 'playing' && cat && cat.mood < 20) {
+          const alpha = clamp((20 - cat.mood) / 20, 0, 1) * 0.34;
+          ctx.fillStyle = `rgba(38, 42, 48, ${alpha})`;
+          ctx.fillRect(0, 0, viewW, viewH);
+        }
+
+        ctx.restore();
+      }
+
+      /* ===================== 12. HLAVNÍ SMYČKA & RESIZE ===================== */
+      function resize() {
+        viewW = window.innerWidth;
+        viewH = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(viewW * dpr);
+        canvas.height = Math.floor(viewH * dpr);
+        canvas.style.width = `${viewW}px`;
+        canvas.style.height = `${viewH}px`;
+        render();
+      }
+
+      window.addEventListener('resize', resize);
+
+      function loop(ts) {
+        if (!lastFrameTime) lastFrameTime = ts;
+        const dt = Math.min(0.05, (ts - lastFrameTime) / 1000);
+        lastFrameTime = ts;
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('load', () => {
+        buildWorld();
+        resize();
+        showMenu();
+        fetchOsmBarriers();
+        requestAnimationFrame(loop);
+      });
+    })();
+  </script>
+</body>
+</html>

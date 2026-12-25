@@ -57,15 +57,15 @@
     /* ===================== HORNÍ 3ŘÁDKOVÝ KOMPAKTNÍ HUD ===================== */
     #hud {
       position: fixed;
-      top: calc(8px + var(--safe-top));
-      left: calc(10px + var(--safe-left));
-      right: calc(10px + var(--safe-right));
+      top: calc(6px + var(--safe-top));
+      left: calc(8px + var(--safe-left));
+      right: calc(8px + var(--safe-right));
       z-index: 20;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
       pointer-events: none;
-      max-width: 560px;
+      max-width: 540px;
       margin: 0 auto;
     }
 
@@ -74,8 +74,8 @@
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border: 1px solid var(--hud-border);
-      border-radius: 16px;
-      box-shadow: 0 4px 16px rgba(24, 34, 20, 0.18);
+      border-radius: 13px;
+      box-shadow: 0 3px 12px rgba(24, 34, 20, 0.16);
       pointer-events: auto;
     }
 
@@ -83,20 +83,20 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 10px;
-      gap: 8px;
+      padding: 4px 8px;
+      gap: 6px;
     }
 
     .hud-title-wrap {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       min-width: 0;
     }
 
     .hud-cat-badge {
-      width: 30px;
-      height: 30px;
+      width: 24px;
+      height: 24px;
       flex-shrink: 0;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.72);
@@ -104,7 +104,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 2px;
+      padding: 1px;
     }
 
     .hud-cat-badge svg {
@@ -119,7 +119,7 @@
     }
 
     .hud-game-name {
-      font-size: 13px;
+      font-size: 11.5px;
       font-weight: 800;
       color: var(--hud-text);
       white-space: nowrap;
@@ -128,7 +128,7 @@
     }
 
     .hud-sub-status {
-      font-size: 11px;
+      font-size: 10px;
       color: var(--hud-muted);
       font-weight: 600;
       white-space: nowrap;
@@ -139,25 +139,25 @@
     .hud-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
     .icon-btn {
-      width: 32px;
-      height: 32px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       border: 1px solid rgba(42, 51, 37, 0.14);
       background: rgba(255, 255, 255, 0.85);
       color: var(--hud-text);
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       padding: 0;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
     }
 
     .icon-btn:active {
@@ -167,14 +167,14 @@
     .hud-bars {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      padding: 7px 10px;
+      gap: 6px;
+      padding: 4px 8px;
     }
 
     .stat-item {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
       min-width: 0;
     }
 
@@ -182,7 +182,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
       color: var(--hud-text);
       gap: 2px;
@@ -197,12 +197,12 @@
     .stat-val {
       font-variant-numeric: tabular-nums;
       color: var(--hud-muted);
-      font-size: 10.5px;
+      font-size: 9.5px;
     }
 
     .bar-track {
       width: 100%;
-      height: 6px;
+      height: 5px;
       background: rgba(42, 51, 37, 0.14);
       border-radius: 99px;
       overflow: hidden;
@@ -223,23 +223,23 @@
       display: flex;
       align-items: center;
       justify-content: space-around;
-      padding: 5px 10px;
-      font-size: 11.5px;
+      padding: 3px 8px;
+      font-size: 10.5px;
       font-weight: 700;
-      gap: 6px;
+      gap: 5px;
     }
 
     .pill-item {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
 
     .pill-sep {
       width: 1px;
-      height: 14px;
+      height: 11px;
       background: rgba(42, 51, 37, 0.18);
     }
 
@@ -468,17 +468,15 @@
       line-height: 1.4;
     }
 
-    .best-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 8px;
-      background: #e9e2d2;
-      color: #3f4b38;
-      padding: 4px 12px;
-      border-radius: 99px;
-      font-size: 12px;
-      font-weight: 700;
+    .menu-howto {
+      margin: 8px auto 0;
+      max-width: 560px;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: #46533e;
+      background: #ece6d8;
+      border-radius: 12px;
+      padding: 7px 10px;
     }
 
     .cat-grid {
@@ -611,93 +609,106 @@
       color: #394433;
     }
 
-    .settings-row {
+    .cat-needs-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 4px;
+      border-top: 1px dashed #e6dfd2;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #4e5b46;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .best-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 12px;
+      border-radius: 99px;
+      background: #efe9dc;
+      color: #3a4633;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .settings-row, .pause-toggles {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       justify-content: center;
-      margin-bottom: 12px;
+      margin: 12px 0;
     }
 
     .chip-toggle {
-      border: 1px solid #d7cebc;
-      background: #ebe5d7;
-      color: #374330;
-      padding: 7px 12px;
+      border: 1.5px solid #d7cebe;
+      background: #ffffff;
+      color: #3a4633;
       border-radius: 99px;
+      padding: 7px 12px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
 
     .chip-toggle.on {
-      background: #dfeee0;
-      border-color: #70a378;
-      color: #214a29;
+      background: #e6f4e8;
+      border-color: #5b9a68;
+      color: #264d2e;
     }
 
     .primary-btn {
       width: 100%;
       border: none;
       border-radius: 16px;
-      background: linear-gradient(180deg, #ea8b52 0%, #d46a31 100%);
-      color: #fff;
+      padding: 13px 16px;
       font-size: 16px;
       font-weight: 900;
-      padding: 13px 18px;
+      color: #fff;
+      background: linear-gradient(180deg, #eb8c54 0%, #d66c31 100%);
+      box-shadow: 0 4px 0 var(--accent-dark);
       cursor: pointer;
-      box-shadow: 0 5px 0 var(--accent-dark), 0 10px 20px rgba(185, 94, 43, 0.28);
-      transition: transform 0.08s ease;
+      margin-top: 6px;
     }
 
     .primary-btn:active {
       transform: translateY(2px);
-      box-shadow: 0 3px 0 var(--accent-dark), 0 6px 14px rgba(185, 94, 43, 0.24);
+      box-shadow: 0 2px 0 var(--accent-dark);
     }
 
     .secondary-btn {
       width: 100%;
-      border: 1.5px solid #d5ccb9;
+      border: 1.5px solid #d8cfbf;
       border-radius: 14px;
-      background: #fff;
-      color: #33402d;
-      font-size: 14px;
-      font-weight: 800;
       padding: 10px 14px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #36422f;
+      background: #ffffff;
       cursor: pointer;
       margin-top: 8px;
     }
 
-    .secondary-btn:disabled {
-      opacity: 0.6;
-      cursor: default;
-    }
-
-    .pause-toggles {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin: 14px 0;
-    }
-
     .go-stats {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
-      margin: 14px 0;
+      margin: 12px 0;
     }
 
     .go-box {
       background: #fff;
       border: 1px solid #e3dac8;
       border-radius: 14px;
-      padding: 8px 6px;
+      padding: 9px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
 
     .go-box strong {
-      display: block;
-      font-size: 18px;
-      color: #293624;
+      font-size: 16px;
+      color: #2a3325;
       font-variant-numeric: tabular-nums;
     }
 
@@ -735,6 +746,12 @@
       background: #faf7f0;
       user-select: text;
       -webkit-user-select: text;
+    }
+
+    .nick-input::placeholder {
+      color: #9ba394;
+      font-weight: 600;
+      font-style: italic;
     }
 
     .save-score-status {
@@ -899,10 +916,18 @@
       <div class="menu-header">
         <h1>🐾 Kočičí svět - Dobrá Voda</h1>
         <p>Proběhni se po Dobré Vodě.</p>
+        <div class="menu-howto">
+          Vydrž co nejdéle a nasbírej co nejvíc bodů! <b>🍗 Hlad</b> doplníš u misek i lovem myší a brouků,
+          <b>💛 Náladu</b> zvedneš pohlazením od lidí i jídlem. Po cestách běžíš rychleji, ale ve 3. minutě
+          vyrazí na náves <b>🐕 pes</b> — uteč mu nebo se schovej pod strom či do keře!
+        </div>
         <div class="best-badge">🏆 Nejlepší čas: <span id="bestTimeLabel">0:00</span></div>
       </div>
 
       <div class="save-score-box" style="margin:0 0 12px;">
+        <label for="menuNickInput" style="display:block; font-size:12px; font-weight:800; color:#46533e; margin-bottom:5px;">
+          🐾 Jméno kočky <span style="font-weight:600; color:#77836e;">(napiš vlastní nebo nech náhodné)</span>
+        </label>
         <div class="save-score-row">
           <input id="menuNickInput" class="nick-input" type="text" maxlength="18" placeholder="Jméno kočky" aria-label="Jméno kočky" />
         </div>
@@ -1023,12 +1048,18 @@
       const STORAGE_KEY = 'kocici_svet_mvp_best_v2';
       const NICK_KEY = 'kocici_svet_nick_v1';
       const LOCAL_SCORES_KEY = 'kocici_svet_local_scores_v1';
-
+      const DEFAULT_CAT_NAMES = [
+        'Buřt', 'Plechovka', 'Micka', 'Moura', 'Felix',
+        'Jimbo', 'Willy', 'Mňauk', 'Bělomour', 'Čert'
+      ];
+      let hasCustomNick = false;
       let bestTime = 0;
       try {
-        bestTime = parseFloat(localStorage.getItem(STORAGE_KEY) || '0') || 0;
-      } catch (e) {
-        bestTime = 0;
+        bestTime = Math.max(0, Number(localStorage.getItem(STORAGE_KEY) || 0) || 0);
+      } catch (_) {}
+
+      function pickRandomCatName() {
+        return DEFAULT_CAT_NAMES[Math.floor(Math.random() * DEFAULT_CAT_NAMES.length)];
       }
 
       function saveBestTime(t) {
@@ -1076,6 +1107,8 @@
           speedPct: 78,
           staminaPct: 88,
           huntPct: 72,
+          hungerPct: 90,
+          moodPct: 88,
           speed: 148,
           sprintMult: 1.52,
           sneakMult: 0.56,
@@ -1114,6 +1147,8 @@
           speedPct: 68,
           staminaPct: 55,
           huntPct: 22,
+          hungerPct: 72,
+          moodPct: 60,
           speed: 136,
           sprintMult: 1.42,
           sneakMult: 0.55,
@@ -1152,6 +1187,8 @@
           speedPct: 86,
           staminaPct: 78,
           huntPct: 95,
+          hungerPct: 74,
+          moodPct: 84,
           speed: 160,
           sprintMult: 1.56,
           sneakMult: 0.62,
@@ -1190,6 +1227,8 @@
           speedPct: 95,
           staminaPct: 25,
           huntPct: 65,
+          hungerPct: 42,
+          moodPct: 50,
           speed: 172,
           sprintMult: 1.62,
           sneakMult: 0.58,
@@ -1449,12 +1488,36 @@
       const lbTableBody = document.getElementById('lbTableBody');
 
       try {
-        menuNickInput.value = localStorage.getItem(NICK_KEY) || '';
-      } catch (_) {}
+        const savedNick = (localStorage.getItem(NICK_KEY) || '').trim();
+        if (savedNick) {
+          hasCustomNick = true;
+          menuNickInput.value = savedNick;
+        } else {
+          hasCustomNick = false;
+          menuNickInput.value = '';
+          menuNickInput.placeholder = pickRandomCatName();
+        }
+      } catch (_) {
+        menuNickInput.value = '';
+        menuNickInput.placeholder = pickRandomCatName();
+      }
+      menuNickInput.addEventListener('input', () => {
+        const cleaned = menuNickInput.value.replace(/[<>&"'`]/g, '').trim();
+        if (cleaned) {
+          hasCustomNick = true;
+          try { localStorage.setItem(NICK_KEY, cleaned.slice(0, 18)); } catch (_) {}
+        } else {
+          hasCustomNick = false;
+          try { localStorage.removeItem(NICK_KEY); } catch (_) {}
+          if (!menuNickInput.placeholder || menuNickInput.placeholder === 'Jméno kočky') {
+            menuNickInput.placeholder = pickRandomCatName();
+          }
+        }
+      });
 
       /* ===================== 5. STAV HRY ===================== */
       const WORLD = { w: 7600, h: 6600, fence: 48 };
-      const CAM_ZOOM = 1.95;
+      const CAM_ZOOM = 1.55;
       const MAX_MICE = 14;
       const MAX_BUGS = 16;
       let viewW = window.innerWidth;
@@ -1704,10 +1767,16 @@
       }
 
       function getCleanPlayerName() {
-        const cleanNick = menuNickInput.value.replace(/[<>&"'`]/g, '').trim().slice(0, 18) || 'Kočičí tulák';
-        menuNickInput.value = cleanNick;
-        try { localStorage.setItem(NICK_KEY, cleanNick); } catch (_) {}
-        return cleanNick;
+        const raw = menuNickInput.value.replace(/[<>&"'`]/g, '').trim().slice(0, 18);
+        if (raw) {
+          if (hasCustomNick) {
+            try { localStorage.setItem(NICK_KEY, raw); } catch (_) {}
+          }
+          return raw;
+        }
+        return (menuNickInput.placeholder && menuNickInput.placeholder !== 'Jméno kočky')
+          ? menuNickInput.placeholder
+          : pickRandomCatName();
       }
 
       async function submitCurrentScore() {
@@ -1754,20 +1823,24 @@
             </div>
             <div class="mini-stats">
               <div class="mini-stat-row">
-                <span>Rychlost</span>
-                <div class="mini-track"><div class="mini-fill" style="width:${c.speedPct}%; background:#5b9a68;"></div></div>
-                <span class="mini-pct">${c.speedPct}%</span>
+                <span>🍗 Hlad</span>
+                <div class="mini-track"><div class="mini-fill" style="width:${c.hungerPct}%; background:#d9644a;"></div></div>
+                <span class="mini-pct">${c.hungerPct}%</span>
               </div>
               <div class="mini-stat-row">
-                <span>Výdrž</span>
+                <span>⚡ Energie</span>
                 <div class="mini-track"><div class="mini-fill" style="width:${c.staminaPct}%; background:#e6b43c;"></div></div>
                 <span class="mini-pct">${c.staminaPct}%</span>
               </div>
               <div class="mini-stat-row">
-                <span>Lov</span>
-                <div class="mini-track"><div class="mini-fill" style="width:${c.huntPct}%; background:#d9644a;"></div></div>
-                <span class="mini-pct">${c.huntPct}%</span>
+                <span>💛 Nálada</span>
+                <div class="mini-track"><div class="mini-fill" style="width:${c.moodPct}%; background:#4ea08c;"></div></div>
+                <span class="mini-pct">${c.moodPct}%</span>
               </div>
+            </div>
+            <div class="cat-needs-row" style="justify-content:space-around;">
+              <span>🏃 Rychlost: ${c.speedPct}%</span>
+              <span>🐭 Lov: ${c.huntPct}%</span>
             </div>
           `;
 
@@ -2327,12 +2400,23 @@
             name: pd.name,
             x: spot.x,
             y: spot.y,
+            homeX: spot.x,
+            homeY: spot.y,
             r: 18,
             shirt: pd.shirt,
             cooldown: 0,
             treatCooldown: 0,
             ignoreTimer: 0,
-            mealsGiven: 0
+            mealsGiven: 0,
+            attractTarget: null,
+            attractTimer: 0,
+            returnDelay: 0,
+            angle: 0,
+            lastX: spot.x,
+            lastY: spot.y,
+            stuckTimer: 0,
+            detourTimer: 0,
+            detourAngle: 0
           });
         });
 
@@ -2500,11 +2584,12 @@
         if (!b || !cat) return;
         bowls.splice(idx, 1);
         const gain = cat.arch.bowlBonus || 30;
+        const moodGain = 6;
         cat.hunger = clamp(cat.hunger + gain, 0, 100);
-        cat.mood = clamp(cat.mood + 2, 0, 100);
+        cat.mood = clamp(cat.mood + moodGain, 0, 100);
         score += 1;
         AudioFX.crunch();
-        addPopup(b.x, b.y - 16, `+${gain} hlad`, '#ffe89e');
+        addPopup(b.x, b.y - 16, `+${gain} hlad · +${moodGain} nálada`, '#ffe89e');
       }
 
       function catchPrey(idx) {
@@ -2531,7 +2616,7 @@
             return;
           }
           bugCount += 1;
-          score += 2;
+          score += 3;
         } else {
           mouseCount += 1;
           score += 5;
@@ -2539,11 +2624,12 @@
         }
 
         const gain = pr.type === 'mouse' ? (cat.arch.huntBonus || 26) : Math.round((cat.arch.huntBonus || 26) * 0.45);
+        const moodGain = pr.type === 'mouse' ? 14 : 5;
         cat.hunger = clamp(cat.hunger + gain, 0, 100);
-        cat.mood = clamp(cat.mood + (pr.type === 'mouse' ? 8 : 4), 0, 100);
+        cat.mood = clamp(cat.mood + moodGain, 0, 100);
         prey.splice(idx, 1);
         AudioFX.catchSound();
-        addPopup(pr.x, pr.y - 16, `${pr.type === 'mouse' ? '🐭' : '🪲'} +${gain} hlad`, '#d8f3a0');
+        addPopup(pr.x, pr.y - 16, `${pr.type === 'mouse' ? '🐭' : '🪲'} +${gain} hlad · +${moodGain} nálada`, '#d8f3a0');
       }
 
       function triggerMeow() {
@@ -2556,19 +2642,33 @@
         ripples.push({ x: cat.x, y: cat.y, r: 10, life: loud ? 1.15 : 0.85, loud });
         addPopup(cat.x, cat.y - 28, cat.arch.meowText || 'Mňau!', '#fff3c4');
 
-        const scareRadius = loud ? 340 : 190;
+        // Citlivost sluchu: myši nejvyšší > pes střední > člověk nejmenší
+        const mouseHearRadius = loud ? 380 : 240;
+        const dogHearRadius = loud ? 260 : 165;
+        const personHearRadius = loud ? 175 : 115;
+
         prey.forEach((pr) => {
-          if (pr.type === 'mouse' && dist(cat.x, cat.y, pr.x, pr.y) < scareRadius) {
+          if (pr.type === 'mouse' && dist(cat.x, cat.y, pr.x, pr.y) < mouseHearRadius) {
             pr.scared = 1.2;
             pr.targetAngle = findClearSteeringAngle(pr.x, pr.y, Math.atan2(pr.y - cat.y, pr.x - cat.x), 36, pr.r + 6);
           }
         });
 
         people.forEach((p) => {
-          if (dist(cat.x, cat.y, p.x, p.y) < scareRadius && p.cooldown <= 0) {
-            addPopup(p.x, p.y - 26, 'Slyšeli tě!', '#ffe89e');
+          if (dist(cat.x, cat.y, p.x, p.y) < personHearRadius && p.cooldown <= 0) {
+            p.attractTarget = { x: cat.x, y: cat.y };
+            p.attractTimer = 4.5;
+            p.returnDelay = 6.0;
+            addPopup(p.x, p.y - 26, 'Slyší tě! Jde sem', '#ffe89e');
           }
         });
+
+        if (dog && dog.state !== 'chase' && dist(cat.x, cat.y, dog.x, dog.y) < dogHearRadius) {
+          dog.state = 'investigate';
+          dog.investigateTarget = { x: cat.x, y: cat.y };
+          dog.investigateTimer = 5.0;
+          addPopup(dog.x, dog.y - 26, '🐕 Slyšel mňouk!', '#ffcf87');
+        }
 
         if (meowSpamCount >= 4) {
           cat.mood = clamp(cat.mood - 3, 0, 100);
@@ -2693,7 +2793,8 @@
             hit = true;
             if (isCat && waterWarnCd <= 0) {
               waterWarnCd = 1.6;
-              addPopup(ent.x, ent.y - 24, 'Voda! Tam nepůjdu.', '#9ad9ff');
+              ent.mood = clamp(ent.mood - 10, 0, 100);
+              addPopup(ent.x, ent.y - 24, 'Voda! (-10 nálada)', '#9ad9ff');
             }
           }
         }
@@ -2781,7 +2882,81 @@
             if (p.treatCooldown === 0) p.mealsGiven = 0;
           }
           if (p.ignoreTimer > 0) p.ignoreTimer = Math.max(0, p.ignoreTimer - dt);
+          if (p.detourTimer > 0) p.detourTimer = Math.max(0, p.detourTimer - dt);
+
+          // Pomocná navigace pro obcházení domů a rybníků bez zasekávání
+          const movePersonToward = (tx, ty, spd) => {
+            const desired = Math.atan2(ty - p.y, tx - p.x);
+            let targetAng = p.detourTimer > 0
+              ? p.detourAngle
+              : findClearSteeringAngle(p.x, p.y, desired, 42, p.r + 6);
+            p.angle = lerpAngle(p.angle ?? targetAng, targetAng, dt * 8);
+            p.x += Math.cos(p.angle) * spd * dt;
+            p.y += Math.sin(p.angle) * spd * dt;
+            const hit = resolveCollisions(p);
+            if (hit) {
+              p.detourAngle = findClearSteeringAngle(p.x, p.y, desired + (Math.random() < 0.5 ? 1.35 : -1.35), 54, p.r + 6);
+              p.detourTimer = 0.65;
+            }
+            p.stuckTimer = (p.stuckTimer || 0) + dt;
+            if (p.stuckTimer >= 0.45) {
+              const moved = dist(p.x, p.y, p.lastX ?? p.x, p.lastY ?? p.y);
+              p.lastX = p.x;
+              p.lastY = p.y;
+              p.stuckTimer = 0;
+              if (moved < 5) {
+                const side = Math.random() < 0.5 ? Math.PI * 0.65 : -Math.PI * 0.65;
+                p.detourAngle = findClearSteeringAngle(p.x, p.y, desired + side, 62, p.r + 6);
+                p.detourTimer = 1.0;
+              }
+            }
+          };
+
+          // Přilákání člověka po mňouknutí
+          if (p.attractTimer > 0 && p.attractTarget) {
+            p.attractTimer = Math.max(0, p.attractTimer - dt);
+            const dTarget = dist(p.x, p.y, p.attractTarget.x, p.attractTarget.y);
+            if (dTarget > 42) {
+              movePersonToward(p.attractTarget.x, p.attractTarget.y, 44);
+            } else {
+              p.attractTimer = 0;
+            }
+            if (p.attractTimer === 0) {
+              p.attractTarget = null;
+              p.returnDelay = Math.max(p.returnDelay || 0, 6.0);
+            }
+          } else {
+            // Po krátké pauze se osoba sama bezpečně vrátí na své původní místo
+            if (p.returnDelay > 0) {
+              p.returnDelay = Math.max(0, p.returnDelay - dt);
+            } else if (p.homeX !== undefined && dist(p.x, p.y, p.homeX, p.homeY) > 6) {
+              movePersonToward(p.homeX, p.homeY, 34);
+            }
+          }
         });
+
+        // Zamezí překrývání postav na stejném místě
+        for (let i = 0; i < people.length; i++) {
+          for (let j = i + 1; j < people.length; j++) {
+            const a = people[i];
+            const b = people[j];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const d = Math.hypot(dx, dy);
+            const minDist = a.r + b.r + 8;
+            if (d < minDist) {
+              const push = (minDist - d) * 0.5;
+              const nx = d > 0.001 ? dx / d : 1;
+              const ny = d > 0.001 ? dy / d : 0;
+              a.x -= nx * push;
+              a.y -= ny * push;
+              b.x += nx * push;
+              b.y += ny * push;
+              resolveCollisions(a);
+              resolveCollisions(b);
+            }
+          }
+        }
 
         bowlTimer += dt;
         const maxBowls = Math.max(2, Math.round(5 - timeRatio * 2.5));
@@ -2825,10 +3000,32 @@
 
           if (!cat.hidden && dCat < detectRange) {
             pr.pauseTimer = 0;
-            const away = Math.atan2(pr.y - cat.y, pr.x - cat.x);
-            const zigzag = pr.type === 'mouse' ? Math.sin(elapsed * 7 + i) * 0.18 : Math.sin(elapsed * 5 + i) * 0.12;
-            pr.targetAngle = findClearSteeringAngle(pr.x, pr.y, away + zigzag, lookDist, pad);
-            pr.scared = pr.type === 'mouse' ? 0.9 : 0.45;
+            pr.lastThreatX = cat.x;
+            pr.lastThreatY = cat.y;
+            let fleeAngle = Math.atan2(pr.y - cat.y, pr.x - cat.x);
+
+            // Chytřejší myš se při útěku snaží schovat do nejbližšího keře/stromu směrem od kočky
+            if (pr.type === 'mouse') {
+              let bestCover = null;
+              let bestScore = Infinity;
+              for (const b of bushes) {
+                const db = dist(pr.x, pr.y, b.x, b.y);
+                if (db > 15 && db < 220 && dist(b.x, b.y, cat.x, cat.y) > dCat * 0.7) {
+                  if (db < bestScore) { bestScore = db; bestCover = b; }
+                }
+              }
+              if (bestCover) {
+                fleeAngle = Math.atan2(bestCover.y - pr.y, bestCover.x - pr.x);
+              }
+            }
+
+            const zigzag = pr.type === 'mouse' ? Math.sin(elapsed * 8.5 + i) * 0.24 : Math.sin(elapsed * 5 + i) * 0.12;
+            pr.targetAngle = findClearSteeringAngle(pr.x, pr.y, fleeAngle + zigzag, lookDist + 10, pad);
+            pr.scared = pr.type === 'mouse' ? 1.15 : 0.45;
+          } else if (pr.type === 'mouse' && pr.scared > 0 && pr.lastThreatX !== undefined) {
+            // I po krátkém úniku ze zorného pole ještě chvíli uniká od poslední známé pozice kočky
+            const awayLast = Math.atan2(pr.y - pr.lastThreatY, pr.x - pr.lastThreatX);
+            pr.targetAngle = findClearSteeringAngle(pr.x, pr.y, awayLast, lookDist + 8, pad);
           } else if (pr.type === 'mouse' && pr.spawnX !== undefined && dist(pr.x, pr.y, pr.spawnX, pr.spawnY) > (pr.roamRadius || 320)) {
             // Drží myš v okruhu od jejího spawnu
             const backHome = Math.atan2(pr.spawnY - pr.y, pr.spawnX - pr.x);
@@ -2851,7 +3048,8 @@
           const fleeBoost = pr.scared > 0
             ? (pr.type === 'mouse' ? 1.85 * (cat.arch.preyFleeMult ?? 1.0) : 1.35) * (1 + timeRatio * 0.65)
             : 1 + timeRatio * 0.25;
-          const prSpd = pr.pauseTimer > 0 ? 0 : (pr.type === 'mouse' ? 48 : 22) * fleeBoost;
+          const mouseRoadBoost = (pr.type === 'mouse' && isOnRoad(pr.x, pr.y)) ? 1.28 : 1.0;
+          const prSpd = pr.pauseTimer > 0 ? 0 : (pr.type === 'mouse' ? 48 : 22) * fleeBoost * mouseRoadBoost;
           if (prSpd > 0) {
             pr.x += Math.cos(pr.angle) * prSpd * dt;
             pr.y += Math.sin(pr.angle) * prSpd * dt;
@@ -2920,6 +3118,7 @@
         if (dog) {
           if (dog.barkCd > 0) dog.barkCd = Math.max(0, dog.barkCd - dt);
           if (dog.leaveTimer > 0) dog.leaveTimer = Math.max(0, dog.leaveTimer - dt);
+          if (dog.investigateTimer > 0) dog.investigateTimer = Math.max(0, dog.investigateTimer - dt);
           const dCat = dist(dog.x, dog.y, cat.x, cat.y);
           const dogVision = cat.sneaking ? dog.detectRadius * 0.72 : dog.detectRadius;
           const lookDist = 48;
@@ -2929,6 +3128,7 @@
             if (dog.state === 'chase') {
               dog.state = 'leaving';
               dog.leaveTimer = 4.2;
+              dog.investigateTarget = null;
               dog.targetAngle = findClearSteeringAngle(
                 dog.x, dog.y,
                 Math.atan2(dog.y - cat.y, dog.x - cat.x),
@@ -2939,6 +3139,7 @@
           } else if (dog.leaveTimer <= 0 && dCat < dogVision) {
             if (dog.state !== 'chase') {
               dog.state = 'chase';
+              dog.investigateTarget = null;
               if (dog.barkCd <= 0) {
                 dog.barkCd = 3.2;
                 AudioFX.bark();
@@ -2951,6 +3152,17 @@
           } else if (dog.state === 'chase' && dCat > dog.detectRadius * 1.65) {
             dog.state = 'patrol';
             dog.changeTimer = 0.8;
+          }
+
+          if (dog.state === 'investigate') {
+            if (!dog.investigateTarget || dog.investigateTimer <= 0 || dist(dog.x, dog.y, dog.investigateTarget.x, dog.investigateTarget.y) < 38) {
+              dog.state = 'patrol';
+              dog.investigateTarget = null;
+              dog.changeTimer = 0.8;
+            } else {
+              const toSound = Math.atan2(dog.investigateTarget.y - dog.y, dog.investigateTarget.x - dog.x);
+              dog.targetAngle = findClearSteeringAngle(dog.x, dog.y, toSound, lookDist, pad);
+            }
           }
 
           if (dog.state === 'leaving' && dog.leaveTimer <= 0) {
@@ -2973,7 +3185,9 @@
           }
 
           dog.angle = lerpAngle(dog.angle, dog.targetAngle, dt * (dog.state === 'chase' ? 9 : 4.5));
-          const dogSpd = dog.state === 'chase' ? dog.chaseSpeed : (dog.state === 'leaving' ? dog.walkSpeed * 1.25 : dog.walkSpeed);
+          const dogSpd = dog.state === 'chase'
+            ? dog.chaseSpeed
+            : ((dog.state === 'leaving' || dog.state === 'investigate') ? dog.walkSpeed * 1.25 : dog.walkSpeed);
           dog.x += Math.cos(dog.angle) * dogSpd * dt;
           dog.y += Math.sin(dog.angle) * dogSpd * dt;
           dog.walkPhase += dt * (dog.state === 'chase' ? 14 : 7.5);
@@ -3438,7 +3652,7 @@
           const mw = 136;
           const mh = 108;
           const mx = viewW - mw - 12;
-          const my = viewH < 700 ? 132 : 140;
+          const my = viewH < 700 ? 104 : 112;
 
           // Zobrazí jen výřez kolem kočky (cca 5× větší oblast než hlavní kamera)
           const camViewW = viewW / CAM_ZOOM;

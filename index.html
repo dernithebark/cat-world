@@ -919,7 +919,7 @@
         <div class="menu-howto">
           Vydrž co nejdéle a nasbírej co nejvíc bodů! <b>🍗 Hlad</b> doplníš u misek i lovem myší a brouků,
           <b>💛 Náladu</b> zvedneš pohlazením od lidí i jídlem. Po cestách běžíš rychleji, ale ve 3. minutě
-          vyrazí na náves <b>🐕 pes</b> — uteč mu nebo se schovej pod strom či do keře!
+          vyrazí na náves <b>🐕 pes</b> — uteč mu nebo se schovej <b>pod strom, do keře či k lidem</b>!
         </div>
         <div class="best-badge">🏆 Nejlepší čas: <span id="bestTimeLabel">0:00</span></div>
       </div>
@@ -2692,6 +2692,8 @@
           sprinting: false,
           sneaking: false,
           hidden: false,
+          hiddenByBush: false,
+          hiddenByPerson: false,
           onRoad: false,
           isMoving: false,
           walkPhase: 0
@@ -2852,9 +2854,9 @@
           if (meowSpamTimer === 0) meowSpamCount = 0;
         }
         resolveCollisions(cat, true);
-        cat.hidden = bushes.some((b) => dist(cat.x, cat.y, b.x, b.y) < b.r - 4);
-
-        if (exhaustedMoodCd > 0) exhaustedMoodCd = Math.max(0, exhaustedMoodCd - dt);
+        cat.hiddenByBush = bushes.some((b) => dist(cat.x, cat.y, b.x, b.y) < b.r - 4);
+        cat.hiddenByPerson = people.some((p) => dist(cat.x, cat.y, p.x, p.y) < p.r + 38);
+        cat.hidden = cat.hiddenByBush || cat.hiddenByPerson;
         if (cat.sprinting) {
           cat.energy = clamp(cat.energy - cat.arch.energyDrain * (1 + timeRatio * 1.4) * dt, 0, 100);
           if (cat.energy <= 0 && exhaustedMoodCd <= 0) {
@@ -3134,7 +3136,12 @@
                 Math.atan2(dog.y - cat.y, dog.x - cat.x),
                 lookDist, pad
               );
-              addPopup(dog.x, dog.y - 26, 'Ztratil tě! Odchází.', '#d8f3a0');
+              addPopup(
+                dog.x,
+                dog.y - 26,
+                cat.hiddenByPerson ? 'U člověka tě nenechá! Odchází.' : 'Ztratil tě! Odchází.',
+                '#d8f3a0'
+              );
             }
           } else if (dog.leaveTimer <= 0 && dCat < dogVision) {
             if (dog.state !== 'chase') {
@@ -3229,7 +3236,7 @@
           const d = dist(cat.x, cat.y, pr.x, pr.y);
           if (d < 64 && d < bestD) { bestD = d; nearestAction = { type: 'prey', target: pr, label: 'Chytit!' }; }
         });
-
+        btnAction.classList.toggle('can-act', Boolean(nearestAction));
         const halfW = viewW / (2 * CAM_ZOOM);
         const halfH = viewH / (2 * CAM_ZOOM);
         const targetCamX = clamp(cat.x - halfW, 0, Math.max(0, WORLD.w - halfW * 2));
@@ -3268,8 +3275,9 @@
 
         let st = 'Na návsi';
         if (cat.mood < 20) st = 'Špatná nálada! Hledej pohlazení';
-        else if (dog && dog.state === 'chase') st = 'Honička se psem! Utíkej do keře!';
-        else if (cat.hidden) st = 'V úkrytu';
+        else if (dog && dog.state === 'chase') st = 'Honička se psem! Utíkej do keře nebo k člověku!';
+        else if (cat.hiddenByBush) st = 'V úkrytu';
+        else if (cat.hiddenByPerson) st = 'U člověka (bezpečí)';
         else if (cat.sprinting) st = cat.onRoad ? 'Sprintuje po cestě' : 'Sprintuje';
         else if (cat.sneaking) st = 'Plíží se';
         else if (nearestAction) st = nearestAction.label;
@@ -3611,7 +3619,7 @@
         });
 
         // Pokud je kočka schovaná pod stromem/keřem, vykreslí se jemně přes korunu s kruhovým obrysem
-        if (cat && cat.hidden) {
+        if (cat && cat.hiddenByBush) {
           ctx.save();
           ctx.globalAlpha = 0.88;
           drawCat(cat);
@@ -3620,6 +3628,15 @@
           ctx.setLineDash([4, 3]);
           ctx.beginPath();
           ctx.arc(cat.x, cat.y, 14, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        } else if (cat && cat.hiddenByPerson) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(185, 240, 204, 0.88)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 3]);
+          ctx.beginPath();
+          ctx.arc(cat.x, cat.y, 17, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
         }
@@ -3755,10 +3772,10 @@
             const dWorld = dist(cat.x, cat.y, dog.x, dog.y);
             if (dWorld < 760 && (dsx < 16 || dsx > viewW - 16 || dsy < 16 || dsy > viewH - 16)) {
               const ang = Math.atan2(dog.y - cat.y, dog.x - cat.x);
-              const ix = clamp(viewW * 0.5 + Math.cos(ang) * (viewW * 0.42), 28, viewW - 28);
-              const iy = clamp(viewH * 0.5 + Math.sin(ang) * (viewH * 0.36), 146, viewH - 120);
-              ctx.save();
-              ctx.fillStyle = dog.state === 'chase' ? 'rgba(218, 52, 42, 0.92)' : 'rgba(222, 152, 40, 0.9)';
+              const minIndY = Math.min(146, viewH * 0.5);
+              const maxIndY = Math.max(minIndY, viewH - 120);
+              const ix = clamp(viewW * 0.5 + Math.cos(ang) * (viewW * 0.42), 28, Math.max(28, viewW - 28));
+              const iy = clamp(viewH * 0.5 + Math.sin(ang) * (viewH * 0.36), minIndY, maxIndY);
               ctx.strokeStyle = '#fff';
               ctx.lineWidth = 2;
               ctx.beginPath(); ctx.arc(ix, iy, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
